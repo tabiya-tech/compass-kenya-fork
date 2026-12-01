@@ -168,6 +168,10 @@
       },
       "bwsTaskMessage": {
         "whichWouldYouPrefer": "Ungependa ipi?",
+        "howToAnswer": "Jinsi ya kujibu: chagua chaguo unalopenda zaidi na lile unalopenda kidogo.",
+        "instructionMost": "Ikiwa unapenda “{{letter}}. {{label}}” zaidi, bofya kisanduku chenye herufi “{{letter}}” kwenye safu ya “Zaidi”.",
+        "instructionLeast": "Ikiwa unapenda “{{letter}}. {{label}}” kidogo, bofya kisanduku chenye herufi “{{letter}}” kwenye safu ya “Kidogo”.",
+        "instructionSubmit": "Kisha bofya “Wasilisha”.",
         "most": "Zaidi:",
         "least": "Kidogo:",
         "submit": "Wasilisha",

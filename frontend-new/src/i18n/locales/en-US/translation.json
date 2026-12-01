@@ -168,6 +168,10 @@
       },
       "bwsTaskMessage": {
         "whichWouldYouPrefer": "Which would you prefer?",
+        "howToAnswer": "How to answer: pick the option you like the most and the option you like the least.",
+        "instructionMost": "If you like “{{letter}}. {{label}}” the most, click the box with the letter “{{letter}}” in the “Most” row.",
+        "instructionLeast": "If you like “{{letter}}. {{label}}” the least, click the box with the letter “{{letter}}” in the “Least” row.",
+        "instructionSubmit": "Then click “Submit”.",
         "most": "Most:",
         "least": "Least:",
         "submit": "Submit",

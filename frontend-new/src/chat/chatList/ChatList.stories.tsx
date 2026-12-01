@@ -25,6 +25,7 @@ import ErrorChatMessage, {
   ErrorChatMessageProps,
 } from "src/chat/chatMessage/errorChatMessage/ErrorChatMessage";
 import UserPreferencesStateService from "src/userPreferences/UserPreferencesStateService";
+import { generateBWSTaskMessage } from "src/chat/util";
 
 // Helper function to create a message with its component
 const createMessage = (
@@ -146,5 +147,33 @@ export const LongConversation: Story = {
         i % 2 === 0 ? COMPASS_CHAT_MESSAGE_TYPE : USER_CHAT_MESSAGE_TYPE
       )
     ),
+  },
+};
+
+export const WithBWSTask: Story = {
+  args: {
+    messages: [
+      createMessage(
+        "Now I'd like to understand what you value most in a job. I'll show you a few sets of work activities — for each, choose the one you'd **most** prefer and the one you'd **least** prefer.",
+        ConversationMessageSender.COMPASS,
+        COMPASS_CHAT_MESSAGE_TYPE
+      ),
+      generateBWSTaskMessage(
+        nanoid(),
+        {
+          task_id: "task-1",
+          task_number: 1,
+          total_tasks: 12,
+          alternatives: [
+            { wa_id: "wa-1", label: "Working with numbers and data" },
+            { wa_id: "wa-2", label: "Leading and encouraging others" },
+            { wa_id: "wa-3", label: "Repairing and maintaining equipment" },
+            { wa_id: "wa-4", label: "Caring for people" },
+            { wa_id: "wa-5", label: "Selling products and services" },
+          ],
+        },
+        async () => true
+      ),
+    ],
   },
 };

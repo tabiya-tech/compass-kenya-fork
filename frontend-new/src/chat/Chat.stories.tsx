@@ -15,8 +15,8 @@ import {
   SensitivePersonalDataRequirement,
   UserPreference,
 } from "src/userPreferences/UserPreferencesService/userPreferences.types";
-import { ConversationPhase } from "src/chat/chatProgressbar/types";
-import { ConversationMessageSender, ConversationResponse } from "./ChatService/ChatService.types";
+import { ConversationPhase, PreferenceSubPhase } from "src/chat/chatProgressbar/types";
+import { ConversationMessage, ConversationMessageSender, ConversationResponse } from "./ChatService/ChatService.types";
 import { nanoid } from "nanoid";
 
 const CONVERSATION_HISTORY_URL = getBackendUrl() + "/conversations/:session_id/messages";
@@ -24,6 +24,58 @@ const USER_PREFERENCES_URL = getBackendUrl() + "/users/preferences";
 
 // Generate a timestamp relative to now
 const getTimestamp = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60 * 1000).toISOString();
+
+// BWS tasks used by the BWS story; each send of a bws_response advances to the next task
+const BWS_TOTAL_TASKS = 3;
+const BWS_TASK_ALTERNATIVES = [
+  [
+    "Working with numbers and data",
+    "Leading and encouraging others",
+    "Repairing and maintaining equipment",
+    "Caring for people",
+    "Selling products and services",
+  ],
+  [
+    "Teaching and training others",
+    "Working outdoors",
+    "Designing and creating things",
+    "Organising records and schedules",
+    "Solving technical problems",
+  ],
+  [
+    "Helping customers with their questions",
+    "Driving and operating vehicles",
+    "Cooking and preparing food",
+    "Researching and analysing information",
+    "Building and constructing",
+  ],
+];
+
+const generateBWSTask = (taskNumber: number, minutesAgo: number): ConversationMessage => ({
+  message_id: `bws-task-${taskNumber}`,
+  message: "",
+  sender: ConversationMessageSender.COMPASS,
+  sent_at: getTimestamp(minutesAgo),
+  reaction: null,
+  message_type: "BWS_TASK",
+  metadata: {
+    task_id: `task-${taskNumber}`,
+    task_number: taskNumber,
+    total_tasks: BWS_TOTAL_TASKS,
+    alternatives: BWS_TASK_ALTERNATIVES[taskNumber - 1].map((label, idx) => ({
+      wa_id: `wa-${taskNumber}-${idx}`,
+      label,
+    })),
+  },
+});
+
+const getBWSPhase = (taskNumber: number) => ({
+  phase: ConversationPhase.PREFERENCE_ELICITATION,
+  percentage: 86,
+  current: taskNumber,
+  total: BWS_TOTAL_TASKS,
+  sub_phase: PreferenceSubPhase.BWS,
+});
 
 const meta: Meta<typeof Chat> = {
   title: "Chat/Chat",
@@ -111,6 +163,8 @@ const meta: Meta<typeof Chat> = {
       const isRefreshDialogStory = storyName.includes("Refresh");
       const isFinishedConversation = storyName.includes("Finished");
       const isUnfinishedConversation = storyName.includes("Unfinished");
+      const isBWSConversation = storyName.includes("BWS");
+      let bwsTaskNumber = 1;
 
       // Mock AuthenticationStateService
       const mockAuthStateService = AuthenticationStateService.getInstance();
@@ -160,7 +214,32 @@ const meta: Meta<typeof Chat> = {
       // getChatHistory - return conversation history based on story
       // @ts-ignore
       mockChatService.getChatHistory = async (sessionId: number): Promise<ConversationResponse> => {
-        if (isFinishedConversation) {
+        if (isBWSConversation) {
+          // Return a conversation that has just reached the first BWS task
+          return {
+            messages: [
+              {
+                message_id: "1",
+                message: "Thanks for telling me about your experiences. Let's now look at what kind of work you enjoy.",
+                sender: ConversationMessageSender.COMPASS,
+                sent_at: getTimestamp(3),
+                reaction: null,
+              },
+              {
+                message_id: "2",
+                message: "Sounds good.",
+                sender: ConversationMessageSender.USER,
+                sent_at: getTimestamp(2),
+                reaction: null,
+              },
+              generateBWSTask(1, 1),
+            ],
+            conversation_completed: false,
+            conversation_conducted_at: getTimestamp(1),
+            experiences_explored: 2,
+            current_phase: getBWSPhase(1),
+          };
+        } else if (isFinishedConversation) {
           // Return complete conversation for finished story
           return {
             messages: [
@@ -262,6 +341,29 @@ const meta: Meta<typeof Chat> = {
         if (isRefreshDialogStory) {
           // Delay response to simulate typing
           await new Promise((resolve) => setTimeout(resolve, 5000));
+        }
+
+        if (isBWSConversation) {
+          // Advance to the next BWS task, then close the BWS segment with a text message after the last one
+          bwsTaskNumber += 1;
+          const isBWSDone = bwsTaskNumber > BWS_TOTAL_TASKS;
+          return {
+            messages: [
+              isBWSDone
+                ? {
+                    message_id: nanoid(),
+                    message: "Thanks! That's all the comparisons. You can type your messages again.",
+                    sender: ConversationMessageSender.COMPASS,
+                    sent_at: getTimestamp(0),
+                    reaction: null,
+                  }
+                : generateBWSTask(bwsTaskNumber, 0),
+            ],
+            conversation_completed: false,
+            conversation_conducted_at: getTimestamp(0),
+            experiences_explored: 2,
+            current_phase: getBWSPhase(Math.min(bwsTaskNumber, BWS_TOTAL_TASKS)),
+          };
         }
 
         return {
@@ -536,6 +638,21 @@ export const ShownWithUnfinishedConversation: Story = {
   parameters: {
     mockData: [...meta.parameters!.mockData, ...generateRealisticConversation(false, false)],
     isLoading: true,
+  },
+};
+
+export const ShownWithBWSTask: Story = {
+  args: { showInactiveSessionAlert: false, disableInactivityCheck: true },
+  parameters: {
+    mockData: meta.parameters!.mockData,
+    docs: {
+      description: {
+        story:
+          "The conversation has reached the first BWS task: the task card shows the how-to-answer instructions and the " +
+          "message field is disabled until the user answers via the card. Submitting a selection advances to the next task; " +
+          "after the last task Compass replies with a text message and the message field is enabled again.",
+      },
+    },
   },
 };
 

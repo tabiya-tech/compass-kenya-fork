@@ -127,6 +127,10 @@
       },
       "bwsTaskMessage": {
         "whichWouldYouPrefer": "¿Cuál preferirías?",
+        "howToAnswer": "Cómo responder: elegí la opción que más te gusta y la que menos te gusta.",
+        "instructionMost": "Si “{{letter}}. {{label}}” es la que más te gusta, hacé clic en el recuadro con la letra “{{letter}}” en la fila “Más”.",
+        "instructionLeast": "Si “{{letter}}. {{label}}” es la que menos te gusta, hacé clic en el recuadro con la letra “{{letter}}” en la fila “Menos”.",
+        "instructionSubmit": "Después hacé clic en “Enviar”.",
         "most": "Más:",
         "least": "Menos:",
         "submit": "Enviar",
