@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Button, Tooltip, Typography, LinearProgress, useTheme } from "@mui/material";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { BWSAlternative, BWSTaskMessageProps } from "./BWSTaskMessage.types";
 import { ConversationMessageSender } from "src/chat/ChatService/ChatService.types";
 import { MessageContainer } from "src/chat/chatMessage/compassChatMessage/CompassChatMessage";
@@ -10,6 +11,7 @@ const uniqueId = "bws-task-message-3c9e8f21-47b2-4a1d-9d63-c7e2f1a85b04";
 export const DATA_TEST_ID = {
   CONTAINER: `bws-task-container-${uniqueId}`,
   DESCRIPTION_BOX: `bws-task-description-${uniqueId}`,
+  INSTRUCTIONS: `bws-task-instructions-${uniqueId}`,
   MOST_ROW: `bws-task-most-row-${uniqueId}`,
   LEAST_ROW: `bws-task-least-row-${uniqueId}`,
   SUBMIT_BUTTON: `bws-task-submit-${uniqueId}`,
@@ -29,6 +31,7 @@ const BWSTaskMessage: React.FC<BWSTaskMessageProps> = ({ taskId, taskNumber, tot
   const [submitted, setSubmitted] = useState(false);
 
   const progressPercent = Math.round(((taskNumber - 1) / totalTasks) * 100);
+  const progressCount = `${taskNumber} ${t("chat.chatProgressbar.labels.of")} ${totalTasks}`;
 
   const handleBest = (wa_id: string) => {
     if (submitted) return;
@@ -56,6 +59,18 @@ const BWSTaskMessage: React.FC<BWSTaskMessageProps> = ({ taskId, taskNumber, tot
 
   // Compose the task description text shown in the top box
   const descriptionLines = alternatives.map((alt, idx) => `${getLetter(idx)}. ${alt.label}`).join("\n");
+
+  // Only the first task explains how to answer, using this task's own options as worked examples:
+  // "B" for the most-liked row and the last option (or "A" when there are only two) for the least-liked row.
+  const instructionExamples = (() => {
+    if (taskNumber !== 1 || alternatives.length < 2) return null;
+    const mostIdx = 1;
+    const leastIdx = alternatives.length - 1 > mostIdx ? alternatives.length - 1 : 0;
+    return {
+      most: { letter: getLetter(mostIdx), label: alternatives[mostIdx].label },
+      least: { letter: getLetter(leastIdx), label: alternatives[leastIdx].label },
+    };
+  })();
 
   return (
     <MessageContainer origin={ConversationMessageSender.COMPASS} data-testid={DATA_TEST_ID.CONTAINER}>
@@ -93,9 +108,41 @@ const BWSTaskMessage: React.FC<BWSTaskMessageProps> = ({ taskId, taskNumber, tot
           </Typography>
         </Box>
 
+        {/* How-to-answer box, first task only */}
+        {instructionExamples && (
+          <Box
+            data-testid={DATA_TEST_ID.INSTRUCTIONS}
+            sx={{
+              display: "flex",
+              gap: theme.fixedSpacing(theme.tabiyaSpacing.sm),
+              border: `2px solid ${theme.palette.tabiyaBlue.main}`,
+              borderRadius: theme.fixedSpacing(theme.tabiyaRounding.sm),
+              padding: theme.fixedSpacing(theme.tabiyaSpacing.md),
+              backgroundColor: theme.palette.primary.light,
+            }}
+          >
+            <InfoOutlinedIcon sx={{ color: theme.palette.tabiyaBlue.main, fontSize: 28, flexShrink: 0 }} />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: theme.fixedSpacing(theme.tabiyaSpacing.sm) }}>
+              <Typography variant="body1" sx={{ fontWeight: 700, color: theme.palette.tabiyaBlue.main }}>
+                {t("chat.chatMessage.bwsTaskMessage.howToAnswer")}
+              </Typography>
+              <Typography variant="body1" sx={{ color: theme.palette.text.primary }}>
+                {t("chat.chatMessage.bwsTaskMessage.instructionMost", instructionExamples.most)}
+              </Typography>
+              <Typography variant="body1" sx={{ color: theme.palette.text.primary }}>
+                {t("chat.chatMessage.bwsTaskMessage.instructionLeast", instructionExamples.least)}
+              </Typography>
+              <Typography variant="body1" sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
+                {t("chat.chatMessage.bwsTaskMessage.instructionSubmit")}
+              </Typography>
+            </Box>
+          </Box>
+        )}
+
         {/* Progress bar */}
         <Box sx={{ display: "flex", alignItems: "center", gap: theme.fixedSpacing(theme.tabiyaSpacing.xs) }}>
           <LinearProgress
+            aria-label={`${t("chat.chatProgressbar.preferenceSubPhases.bws")}: ${progressCount}`}
             variant="determinate"
             value={progressPercent}
             sx={{
@@ -110,7 +157,7 @@ const BWSTaskMessage: React.FC<BWSTaskMessageProps> = ({ taskId, taskNumber, tot
             }}
           />
           <Typography variant="caption" sx={{ whiteSpace: "nowrap", color: theme.palette.text.secondary }}>
-            {taskNumber} of {totalTasks}
+            {progressCount}
           </Typography>
         </Box>
 

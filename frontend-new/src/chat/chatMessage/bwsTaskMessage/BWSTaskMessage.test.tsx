@@ -65,4 +65,47 @@ describe("BWSTaskMessage", () => {
     // AND expect the card to be disabled after the successful retry
     await waitFor(() => expect(screen.getByTestId(DATA_TEST_ID.SUBMIT_BUTTON)).toBeDisabled());
   });
+
+  test("should explain how to answer on the first task, using the task's own options as examples", () => {
+    // GIVEN the first task
+    render(<BWSTaskMessage {...getProps(jest.fn())} />);
+
+    // THEN expect the instructions to be shown
+    const instructions = screen.getByTestId(DATA_TEST_ID.INSTRUCTIONS);
+    // AND expect them to use option B for the most-liked example
+    expect(instructions).toHaveTextContent(
+      "If you like “B. Option two” the most, click the box with the letter “B” in the “Most” row."
+    );
+    // AND expect them to use the last option for the least-liked example
+    expect(instructions).toHaveTextContent(
+      "If you like “C. Option three” the least, click the box with the letter “C” in the “Least” row."
+    );
+  });
+
+  test("should use option A as the least-liked example when the first task has only two options", () => {
+    // GIVEN the first task with only two options
+    const givenProps = { ...getProps(jest.fn()), alternatives: getProps(jest.fn()).alternatives.slice(0, 2) };
+    render(<BWSTaskMessage {...givenProps} />);
+
+    // THEN expect the least-liked example to use option A instead of repeating option B
+    expect(screen.getByTestId(DATA_TEST_ID.INSTRUCTIONS)).toHaveTextContent(
+      "If you like “A. Option one” the least, click the box with the letter “A” in the “Least” row."
+    );
+  });
+
+  test("should not show the instructions after the first task", () => {
+    // GIVEN the second task
+    render(<BWSTaskMessage {...getProps(jest.fn())} taskNumber={2} />);
+
+    // THEN expect no instructions to be shown
+    expect(screen.queryByTestId(DATA_TEST_ID.INSTRUCTIONS)).not.toBeInTheDocument();
+  });
+
+  test("should give the progress bar an accessible name with the task count", () => {
+    // GIVEN the second of three tasks
+    render(<BWSTaskMessage {...getProps(jest.fn())} taskNumber={2} />);
+
+    // THEN expect the progress bar to be named after the BWS step and the task count
+    expect(screen.getByRole("progressbar")).toHaveAccessibleName("Comparing careers: 2 of 3");
+  });
 });
