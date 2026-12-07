@@ -84,10 +84,12 @@ def add_experience_routes(conversation_router: APIRouter, authentication: Authen
             ) for experience_entity, dive_in_phase in experiences_list]
 
             if language == "en" and responses:
+                # The report shows normalized_experience_title, falling back to experience_title when it is
+                # missing, so translate whichever of the two will be displayed.
                 translations = await asyncio.gather(*[
                     translate_experience_text_to_english(
                         summary=resp.summary,
-                        normalized_experience_title=resp.normalized_experience_title,
+                        normalized_experience_title=resp.normalized_experience_title or resp.experience_title,
                     )
                     for resp in responses
                 ])

@@ -92,17 +92,13 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "column",
     paddingHorizontal: 48,
-    paddingTop: 16,
-  },
-  categoryContainer: {
-    display: "flex",
-    flexDirection: "column",
-    paddingBottom: 10,
+    paddingTop: 6, // + the first category heading's marginTop (10)
   },
   categoryTitleContainer: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
+    marginTop: 10, // space between categories (the experiences container's paddingTop accounts for the first one)
     marginBottom: 12,
   },
   categoryIcon: {
@@ -116,8 +112,7 @@ const styles = StyleSheet.create({
   },
   container: {
     display: "flex",
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: "column",
     marginBottom: 14,
   },
   experienceTitle: {
@@ -139,10 +134,6 @@ const styles = StyleSheet.create({
   location: {
     paddingLeft: 4,
     ...fontStyles.italic,
-  },
-  contentColumn: {
-    display: "flex",
-    flexDirection: "column",
   },
   divider: {
     marginHorizontal: 48,
@@ -184,10 +175,11 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: "#211F1D",
   },
+  // Do not use flexWrap here: react-pdf cannot split a wrapping flex container across pages, and lays the overflow
+  // out in extra columns instead (running off the page and under the footer).
   skillsContainer: {
     display: "flex",
     flexDirection: "column",
-    flexWrap: "wrap",
     alignItems: "flex-start",
     gap: 4,
   },

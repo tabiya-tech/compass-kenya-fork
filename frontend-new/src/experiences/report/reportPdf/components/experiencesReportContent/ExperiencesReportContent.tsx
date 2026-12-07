@@ -5,6 +5,9 @@ import styles from "src/experiences/report/reportPdf/styles";
 import { ReportContentEnglish as ReportContent } from "src/experiences/report/reportContent";
 import { ReportConfig } from "src/experiences/report/config/types";
 
+// Approximate height of one skill line (font size 10 + gap), used to keep the "Top Skills" heading with its list.
+const SKILL_LINE_HEIGHT = 16;
+
 interface ExperienceProps {
   experience: Experience;
   reportConfig: ReportConfig;
@@ -51,65 +54,62 @@ const ExperiencesReportContent: React.FC<ExperienceProps> = ({ experience, repor
   const displayTitle = experience.normalized_experience_title ?? experience.experience_title;
 
   return (
+    // The header, summary and skills must be direct children of the container (no single-child wrapper View).
+    // When react-pdf splits a View whose first child has to move to the next page, and that View has no earlier
+    // siblings, it keeps the whole View on the current page instead, so the content overflows under the fixed footer.
     <View style={styles.container} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_CONTAINER}>
-      <View style={styles.contentColumn}>
-        <View wrap={false}>
-          {showTitle && (
-            <Text
-              x={0}
-              y={0}
-              style={styles.experienceTitle}
-              data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_EXPERIENCE_TITLE}
-            >
-              {displayTitle}
-            </Text>
-          )}
-          {(showDateRange || showCompany || showLocation) && (
-            <View style={styles.experienceInfo} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_EXPERIENCE_INFO}>
-              {showDateRange && (
-                <Text x={0} y={0} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_DATE}>
-                  {dateRangeText}
-                </Text>
-              )}
-              {showDateRange && showCompany && (
-                <Text x={0} y={0}>
-                  ,{" "}
-                </Text>
-              )}
-              {showCompany && (
-                <Text x={0} y={0} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_COMPANY}>
-                  {experience.company}
-                </Text>
-              )}
-              {showLocation && (
-                <Text
-                  x={0}
-                  y={0}
-                  style={styles.location}
-                  data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_LOCATION}
-                >
-                  ({experience.location})
-                </Text>
-              )}
-            </View>
-          )}
-        </View>
-        {showSummary && (
-          <Text x={0} y={0} style={styles.summary} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_SUMMARY}>
-            {experience.summary}
+      <View wrap={false}>
+        {showTitle && (
+          <Text
+            x={0}
+            y={0}
+            style={styles.experienceTitle}
+            data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_EXPERIENCE_TITLE}
+          >
+            {displayTitle}
           </Text>
         )}
-        <View>
-          <Text x={0} y={0} style={styles.skillsTitle}>
-            {ReportContent.TOP_SKILLS_TITLE}
-          </Text>
-          <View style={styles.skillsContainer} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_SKILLS}>
-            {experience.top_skills.map((skill) => (
-              <Text x={0} y={0} key={skill.UUID} style={styles.skillText}>
-                • {capitalizeFirstLetter(skill.preferredLabel)}
+        {(showDateRange || showCompany || showLocation) && (
+          <View style={styles.experienceInfo} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_EXPERIENCE_INFO}>
+            {showDateRange && (
+              <Text x={0} y={0} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_DATE}>
+                {dateRangeText}
               </Text>
-            ))}
+            )}
+            {showDateRange && showCompany && (
+              <Text x={0} y={0}>
+                ,{" "}
+              </Text>
+            )}
+            {showCompany && (
+              <Text x={0} y={0} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_COMPANY}>
+                {experience.company}
+              </Text>
+            )}
+            {showLocation && (
+              <Text x={0} y={0} style={styles.location} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_LOCATION}>
+                ({experience.location})
+              </Text>
+            )}
           </View>
+        )}
+      </View>
+      {showSummary && (
+        <Text x={0} y={0} style={styles.summary} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_SUMMARY}>
+          {experience.summary}
+        </Text>
+      )}
+      <View>
+        {/* keep the "Top Skills" heading on the same page as at least the first skill */}
+        <Text x={0} y={0} style={styles.skillsTitle} minPresenceAhead={SKILL_LINE_HEIGHT}>
+          {ReportContent.TOP_SKILLS_TITLE}
+        </Text>
+        <View style={styles.skillsContainer} data-testid={DATA_TEST_ID.EXPERIENCES_CONTENT_REPORT_SKILLS}>
+          {experience.top_skills.map((skill) => (
+            <Text x={0} y={0} key={skill.UUID} style={styles.skillText}>
+              • {capitalizeFirstLetter(skill.preferredLabel)}
+            </Text>
+          ))}
         </View>
       </View>
     </View>

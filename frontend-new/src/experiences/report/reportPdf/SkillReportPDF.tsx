@@ -25,6 +25,10 @@ interface SkillReportProps {
   config: SkillsReportOutputConfig;
 }
 
+// Minimum space (in pt) that must follow a heading on the same page, otherwise the heading moves to the next page.
+// Roughly an experience's title and date line.
+const HEADING_MIN_PRESENCE_AHEAD = 60;
+
 const uniqueId = "5a296552-f91f-4c38-b88f-542cacaced8e";
 
 export const DATA_TEST_ID = {
@@ -61,11 +65,15 @@ const SkillReportPDF: React.FC<SkillReportProps> = ({
   // list of all unique skills
   const skillsList = getUniqueSkills(experiences);
 
-  // Experience category
+  // Experience category.
+  // Rendered as a fragment, so the heading and the experiences are siblings in the experiences container:
+  // react-pdf ignores minPresenceAhead for a node that is the first child of its parent, so a wrapper View
+  // would let the heading be left alone at the bottom of a page.
   const ExperienceCategory = (title: string, icon: string, experiences: Experience[]) =>
     experiences.length > 0 ? (
-      <View style={styles.categoryContainer}>
-        <View style={styles.categoryTitleContainer}>
+      <>
+        {/* keep the category heading on the same page as the first experience's title */}
+        <View style={styles.categoryTitleContainer} minPresenceAhead={HEADING_MIN_PRESENCE_AHEAD}>
           <Image src={getBase64Image(icon)} style={styles.categoryIcon} source={undefined} />
           <Text x={0} y={0} style={styles.categoryTitle}>
             {title}
@@ -74,7 +82,7 @@ const SkillReportPDF: React.FC<SkillReportProps> = ({
         {experiences.map((experience) => (
           <ExperiencesReportContent key={experience.UUID} experience={experience} reportConfig={config.report} />
         ))}
-      </View>
+      </>
     ) : null;
 
   // personal info
@@ -129,7 +137,13 @@ const SkillReportPDF: React.FC<SkillReportProps> = ({
             </Text>
           )}
           <View style={styles.divider} />
-          <Text x={0} y={0} style={styles.experiencesTitle} data-testid={DATA_TEST_ID.SKILL_REPORT_EXPERIENCES_TITLE}>
+          <Text
+            x={0}
+            y={0}
+            style={styles.experiencesTitle}
+            minPresenceAhead={HEADING_MIN_PRESENCE_AHEAD}
+            data-testid={DATA_TEST_ID.SKILL_REPORT_EXPERIENCES_TITLE}
+          >
             {ReportContent.EXPERIENCES_TITLE}
           </Text>
           <View style={styles.experiencesContainer} data-testid={DATA_TEST_ID.SKILL_REPORT_EXPERIENCES_CONTAINER}>
