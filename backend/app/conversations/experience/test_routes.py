@@ -290,6 +290,55 @@ class TestExperienceRoutes:
             )
 
         @pytest.mark.asyncio
+        async def test_get_experiences_translates_experience_title_when_normalized_title_missing(
+                self,
+                authenticated_client_with_mocks: TestClientWithMocks,
+                mocker: pytest_mock.MockerFixture):
+            client, mocked_service, mocked_preferences_repository, _ = authenticated_client_with_mocks
+            # GIVEN a valid session and an experience without a normalized title, whose title is in Swahili
+            given_session_id = get_random_session_id()
+            mocked_preferences_repository.get_user_preference_by_user_id = AsyncMock(
+                return_value=get_mock_user_preferences(given_session_id))
+
+            given_experiences_entities = [(
+                ExperienceEntity(
+                    uuid="uuid-1",
+                    experience_title="Kuuza Maziwa Dukani",
+                    normalized_experience_title=None,
+                    company="Duka",
+                    location="Miritini",
+                    timeline=Timeline(start="2026-01-01", end="2026-02-01"),
+                    work_type=WorkType.FORMAL_SECTOR_WAGED_EMPLOYMENT,
+                    top_skills=[],
+                    remaining_skills=[],
+                    summary="Nilitoa huduma kwa wateja"
+                ),
+                DiveInPhase.PROCESSED)
+            ]
+            mocked_service.get_experiences_by_session_id = AsyncMock(return_value=given_experiences_entities)
+
+            # AND the translator is mocked to return English versions
+            mocked_translator = mocker.patch(
+                "app.conversations.experience.routes.translate_experience_text_to_english",
+                new=AsyncMock(return_value=("I served customers", "Selling Milk in a Shop"))
+            )
+
+            # WHEN the GET request includes ?language=en
+            actual_response = client.get(f"/conversations/{given_session_id}/experiences?language=en")
+
+            # THEN the response is OK
+            assert actual_response.status_code == HTTPStatus.OK
+            body = actual_response.json()
+            # AND the experience title (the one the report falls back to) was sent for translation
+            mocked_translator.assert_awaited_once_with(
+                summary="Nilitoa huduma kwa wateja",
+                normalized_experience_title="Kuuza Maziwa Dukani",
+            )
+            # AND the translated title is returned as the normalized (displayed) title
+            assert body[0]["normalized_experience_title"] == "Selling Milk in a Shop"
+            assert body[0]["summary"] == "I served customers"
+
+        @pytest.mark.asyncio
         async def test_get_experiences_does_not_translate_without_language_param(
                 self,
                 authenticated_client_with_mocks: TestClientWithMocks,

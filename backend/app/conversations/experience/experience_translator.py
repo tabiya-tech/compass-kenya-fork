@@ -2,9 +2,13 @@
 On-demand translator used when generating an English-only Skills Report.
 
 Translates the LLM-generated free-text fields of an experience (summary and
-normalized_experience_title) into English. Skipped automatically when the
-backend i18n locale is already English — in that case the stored fields are
-returned as-is with no LLM call.
+normalized_experience_title) into English.
+
+The backend locale is NOT a reliable signal of the language the fields were
+written in: the stored text follows the language the user chatted in, which can
+differ from the deployment's default locale (e.g. a Swahili conversation on an
+English-default deployment). The LLM is therefore always asked, and is
+instructed to return text that is already English unchanged.
 
 Reuses the LLMCaller/GeminiGenerativeLLM pattern from ExperienceSummarizer.
 """
@@ -16,8 +20,6 @@ from typing import Tuple
 from pydantic import BaseModel
 
 from app.agent.llm_caller import LLMCaller
-from app.i18n.translation_service import get_i18n_manager
-from app.i18n.types import Locale
 from common_libs.llm.generative_models import GeminiGenerativeLLM
 from common_libs.llm.models_utils import LLMConfig
 from common_libs.llm.schema_builder import with_response_schema
@@ -45,16 +47,6 @@ _SYSTEM_INSTRUCTIONS = dedent("""\
 """)
 
 
-def _is_already_english() -> bool:
-    """Backend locale check — if the active locale is English, the stored
-    summary/title were generated in English and translation is unnecessary."""
-    try:
-        locale = get_i18n_manager().get_locale()
-        return locale in (Locale.EN_GB, Locale.EN_US)
-    except Exception:  # pragma: no cover — be defensive; always safe to translate
-        return False
-
-
 def _build_prompt(*, summary: str, title: str) -> str:
     return dedent(f"""\
     <Input>
@@ -72,14 +64,10 @@ async def translate_experience_text_to_english(
     """
     Translate the LLM-generated free-text fields of an experience to English.
 
-    Returns (summary_en, normalized_experience_title_en). If the backend locale
-    is already English, or if both inputs are empty, returns the inputs
-    unchanged without calling the LLM.
+    Returns (summary_en, normalized_experience_title_en). If both inputs are
+    empty, returns the inputs unchanged without calling the LLM.
     """
     logger = logging.getLogger(__name__)
-
-    if _is_already_english():
-        return summary, normalized_experience_title
 
     has_summary = bool(summary and summary.strip())
     has_title = bool(normalized_experience_title and normalized_experience_title.strip())

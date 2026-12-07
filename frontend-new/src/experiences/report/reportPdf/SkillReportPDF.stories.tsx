@@ -1,4 +1,13 @@
-import { Meta } from "@storybook/react";
+import { Meta, StoryObj } from "@storybook/react";
+import { usePDF } from "@react-pdf/renderer";
+import { useEffect, useMemo } from "react";
+import SkillReportPDF from "./SkillReportPDF";
+import { Experience } from "src/experiences/experienceService/experiences.types";
+import {
+  experiencesWithoutSkills,
+  longSummariesExperiences,
+  pageBreakSweepExperiences,
+} from "./_test_utilities/pageBreakExperiences";
 import { generateRandomExperiences } from "src/experiences/experienceService/_test_utilities/mockExperiencesResponses";
 import PrimaryButton from "src/theme/PrimaryButton/PrimaryButton";
 import { PDFReportDownloadProvider } from "./provider";
@@ -167,4 +176,56 @@ export const ShownWithNoSummary = () => {
       Download Report Pdf
     </PrimaryButton>
   );
+};
+
+// Page-break stories (CORE-925).
+// They show the report inline, so the page breaks can be checked by eye: on every page, the disclaimer box at the
+// bottom must not cover any content, and headings must not be left alone at the bottom of a page.
+// SkillReportPDF.pageLayout.test.tsx checks the same cases automatically.
+
+const PageBreakPreview = ({ experiences }: { experiences: Experience[] }) => {
+  // Memoised so that the hook's own state updates do not create a new document and render the PDF again.
+  const report = useMemo(
+    () => (
+      <SkillReportPDF
+        name=""
+        email={mockedData.email}
+        phone=""
+        address="Jomvu, Mombasa"
+        experiences={experiences}
+        conversationConductedAt={mockedData.conversationConductedAt}
+        config={defaultSkillsReportOutputConfig}
+      />
+    ),
+    [experiences]
+  );
+  const [pdf, updatePdf] = usePDF({ document: report });
+  useEffect(() => updatePdf(report), [report, updatePdf]);
+
+  if (pdf.error) return <p>Failed to render the report: {pdf.error}</p>;
+  // Our own iframe rather than react-pdf's PDFViewer: PDFViewer's types do not allow a title, and an iframe needs
+  // one for screen readers (axe rule "frame-title", checked by the accessibility tests).
+  return (
+    <iframe
+      title="Skills report preview"
+      src={pdf.url ? `${pdf.url}#toolbar=1` : undefined}
+      width="100%"
+      height={1100}
+    />
+  );
+};
+
+/** Like CORE-925 attachment G1: long summaries; the second category starts near the bottom of page 1. */
+export const PageBreakWithLongSummaries = () => <PageBreakPreview experiences={longSummariesExperiences()} />;
+
+/** Like CORE-925 attachment G2: experiences without summary or skills; an experience header lands on the page edge. */
+export const PageBreakWithExperiencesWithoutSkills = () => (
+  <PageBreakPreview experiences={experiencesWithoutSkills()} />
+);
+
+/** Move the "extra sentences" slider to shift every page break down, one line at a time. */
+export const PageBreakSweep: StoryObj<{ extraSentences: number }> = {
+  args: { extraSentences: 0 },
+  argTypes: { extraSentences: { control: { type: "range", min: 0, max: 30, step: 1 } } },
+  render: ({ extraSentences }) => <PageBreakPreview experiences={pageBreakSweepExperiences(extraSentences)} />,
 };
