@@ -1,19 +1,15 @@
-"""Shared matching-service response types.
+"""Shared matching-service types.
 
-A `CompassMatchingResult` is produced by both the v1 (`/match`) and v2 (`/match_v2`)
-matching-service implementations so that consumers (jobs route, recommender agent)
-do not need to know which endpoint was called.
-
-The v2 endpoint returns only hybrid job recommendations (no occupations, no skill
-gaps), so `occupations` and `skill_gaps` are simply empty when the result was
-produced by the v2 service.
+`MatchingRequest` is the body sent to the matching service's `POST /match`, and
+`CompassMatchingResult` is the unified form its response is mapped into, so that
+consumers (jobs route, recommender agent) do not depend on the wire format.
 """
 
 from typing import Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-MatchingAlgorithmVersion = Literal["v1", "v2"]
+MatchingAlgorithmVersion = Literal["v1"]
 
 
 class Skill(BaseModel):
@@ -27,13 +23,16 @@ class SkillsVector(BaseModel):
 
 
 class PreferenceVector(BaseModel):
+    # Values are in [0, 1] and 0.5 is neutral; 0 means a strong aversion. Optional
+    # dimensions default to None so they are left out of the request and the matching
+    # service treats them as neutral.
     earnings_per_month: float
-    task_content: Optional[float] = 0.0
+    task_content: Optional[float] = None
     physical_demand: float
-    work_flexibility: Optional[float] = 0.0
+    work_flexibility: Optional[float] = None
     social_interaction: float
     career_growth: float
-    social_meaning: Optional[float] = 0.0
+    social_meaning: Optional[float] = None
     bws_scores: Optional[dict] = None
     top_10_bws: Optional[List[str]] = None
 
@@ -54,7 +53,7 @@ class MatchingRequest(BaseModel):
 
 
 class CompassOccupation(BaseModel):
-    """Career-path recommendation (v1 only — v2 does not return occupations)."""
+    """Career-path (occupation) recommendation."""
 
     uuid: str
     origin_uuid: Optional[str] = None
@@ -75,13 +74,7 @@ class CompassOccupation(BaseModel):
 
 
 class CompassOpportunity(BaseModel):
-    """Job opportunity recommendation.
-
-    Both v1 and v2 produce this. v2 sources `final_score` from `fusion_score`
-    and `uuid` from `job_uuid`; v1-only fields (`justification`, `description`,
-    `contract_type`, `salary_text`, `salary_range`, `demand_label`, `demand_score`) are
-    left None when produced by v2.
-    """
+    """Job opportunity recommendation."""
 
     uuid: str
     rank: int
@@ -107,7 +100,7 @@ class CompassOpportunity(BaseModel):
 
 
 class CompassSkillGap(BaseModel):
-    """Skill gap (v1 only — v2 does not return skill gaps)."""
+    """Skill gap recommendation."""
 
     skill_id: str
     skill_label: str
@@ -120,7 +113,7 @@ class CompassSkillGap(BaseModel):
 
 
 class CompassMatchingResult(BaseModel):
-    """Unified matching-service output produced by both v1 and v2 implementations."""
+    """Unified matching-service output."""
 
     user_id: str
     algorithm_version: MatchingAlgorithmVersion
@@ -128,6 +121,6 @@ class CompassMatchingResult(BaseModel):
     opportunities: list[CompassOpportunity] = Field(default_factory=list)
     skill_gaps: list[CompassSkillGap] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
-    """Algorithm-specific extras (e.g. v2's hybrid_config_summary, n_jobs_scored)."""
+    """Algorithm-specific extras."""
 
     model_config = {"extra": "allow"}
