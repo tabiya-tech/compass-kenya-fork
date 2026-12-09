@@ -39,12 +39,8 @@ class MatchedSkill(BaseModel):
     best_user_skill_label: Optional[str] = None
     similarity: float
     meets_threshold: bool
-
-
-class MatchedSkills(BaseModel):
-    essential_skill_matches: List[MatchedSkill] = Field(default_factory=list)
-    optional_exact_matches: List[OptionalSkillMatch] = Field(default_factory=list)
-    skill_group_matches: List[SkillGroupMatch] = Field(default_factory=list)
+    # `exact` / `embedding` / `none`: how the job skill was matched to the user's skills.
+    match_tier: Optional[str] = None
 
 
 class MatchedSkills(BaseModel):
@@ -62,6 +58,8 @@ class MatchedWorkActivity(BaseModel):
     norm_importance: float
     norm_level: float
     wa_contribution: float
+    weight: Optional[float] = None
+    beta: Optional[float] = None
 
 
 class ScoreBreakdown(BaseModel):
@@ -78,6 +76,13 @@ class ScoreBreakdown(BaseModel):
     preference_score_legacy: Optional[float] = None
     demand_score: Optional[float] = None
     demand_label: Optional[str] = None
+    # --- Skill coverage and location (POST /match) ---
+    p_hat_source: Optional[str] = None
+    essential_coverage: Optional[float] = None
+    skill_match_level: Optional[str] = None
+    coverage_gamma: Optional[float] = None
+    coverage_factor: Optional[float] = None
+    location_tier_factor: Optional[float] = None
 
 
 class MatchedPreference(BaseModel):
@@ -94,6 +99,10 @@ class MatchedPreference(BaseModel):
 class WorkActivityBWS(BaseModel):
     wa_score_sum: float = 0.0
     details: List[MatchedWorkActivity] = Field(default_factory=list)
+    wa_aggregation: Optional[str] = None
+    n_work_activities: Optional[int] = None
+    V_task: Optional[float] = None
+    V_task_hat: Optional[float] = None
 
 
 class OccupationRecommendation(BaseModel):
@@ -105,6 +114,9 @@ class OccupationRecommendation(BaseModel):
     is_eligible: bool
     justification: str
     occupation_description: Optional[str] = None
+    salary_range: Optional[str] = None
+    typical_tasks: List[str] = Field(default_factory=list)
+    career_path_next_steps: List[str] = Field(default_factory=list)
     final_score: float
     score_breakdown: ScoreBreakdown
     matched_skills: MatchedSkills
@@ -157,6 +169,9 @@ class _Response(BaseModel):
     occupation_recommendations: List[OccupationRecommendation] = Field(default_factory=list)
     opportunity_recommendations: List[OpportunityRecommendation] = Field(default_factory=list)
     skill_gap_recommendations: List[SkillGapRecommendation] = Field(default_factory=list)
+
+
+_MATCH_PATH = "/match"
 
 
 class _ResponseList(RootModel[List[_Response]]):
@@ -259,7 +274,7 @@ class MatchingServiceV1(MatchingService):
             total_duration_postsec=total_duration_postsec,
         )
 
-        response = await self._client.process_request(_ResponseList, "/match_v4", request)
+        response = await self._client.process_request(_ResponseList, _MATCH_PATH, request)
         if not response.root:
             return CompassMatchingResult(user_id=youth_id, algorithm_version="v1")
 
