@@ -109,22 +109,15 @@ describe("Testing Consent Page", () => {
       // AND the agreement body should be rendered
       expect(screen.getByTestId(DATA_TEST_ID.AGREEMENT_BODY)).toBeInTheDocument();
 
-      // AND the accept button should be rendered
+      // AND the accept button should be rendered and enabled
       expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON)).toBeInTheDocument();
+      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON)).toBeEnabled();
 
-      // AND the accept checkbox should be rendered
-      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)).toBeInTheDocument();
+      // AND the consent text should be rendered
+      expect(screen.getByTestId(DATA_TEST_ID.CONSENT_TEXT)).toBeInTheDocument();
 
       // AND the reject button should be rendered
       expect(screen.getByTestId(DATA_TEST_ID.REJECT_BUTTON)).toBeInTheDocument();
-
-      // AND the terms and conditions should be rendered
-      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_TEXT)).toBeInTheDocument();
-      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)).toBeInTheDocument();
-
-      // AND The data protection checkbox should be rendered
-      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)).toBeInTheDocument();
-      expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_TEXT)).toBeInTheDocument();
 
       // AND the support container should be rendered
       expect(screen.getByTestId(DATA_TEST_ID.SUPPORT_CONTAINER)).toBeInTheDocument();
@@ -180,18 +173,6 @@ describe("Testing Consent Page", () => {
 
           // WHEN the component is rendered
           render(<Consent />);
-
-          // AND WHEN the user accepts Data protection Agreement
-          const dpaCheckBoxWrapper = screen.getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER);
-          expect(dpaCheckBoxWrapper).toBeInTheDocument();
-          const dpaCheckbox = dpaCheckBoxWrapper.getElementsByTagName("input")[0] as HTMLInputElement;
-          await userEvent.click(dpaCheckbox);
-
-          // AND Terms and Conditions are accepted
-          const tcCheckBoxWrapper = screen.getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER);
-          expect(tcCheckBoxWrapper).toBeInTheDocument();
-          const tcCheckbox = tcCheckBoxWrapper.getElementsByTagName("input")[0] as HTMLInputElement;
-          await userEvent.click(tcCheckbox);
 
           // AND the user clicks the accept button
           expect(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON)).toBeEnabled();
@@ -255,32 +236,12 @@ describe("Testing Consent Page", () => {
         expect(console.error).not.toHaveBeenCalled();
         expect(console.warn).not.toHaveBeenCalled();
 
-        // AND the user accepts the terms and conditions
-        const checkBoxWrapper = screen.getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER);
-        expect(checkBoxWrapper).toBeInTheDocument();
-
-        // WHEN the user accepts data protection agreement
-        const dpaCheckbox = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-        await userEvent.click(dpaCheckbox);
-
-        // AND Terms and Conditions are accepted
-        const checkBoxInput = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(checkBoxInput);
-
-        // THEN expect the checkbox to be checked
-        expect(checkBoxInput.checked).toBe(true);
-
         // AND the accept button should be enabled
         const acceptButton = screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON);
         expect(acceptButton).toBeEnabled();
 
         // WHEN the user clicks the accept button
-        await userEvent.click(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON));
+        await userEvent.click(acceptButton);
 
         await waitFor(() => {
           expect(useNavigate()).not.toHaveBeenCalled();
@@ -309,19 +270,6 @@ describe("Testing Consent Page", () => {
         // WHEN the component is rendered
         render(<Consent />);
 
-        // AND the user accepts data protection agreement
-        const dpaCheckbox = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(dpaCheckbox);
-
-        // AND Terms and Conditions are accepted
-        const checkBoxInput = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-        await userEvent.click(checkBoxInput);
-
         // AND the user clicks the accept button
         await userEvent.click(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON));
 
@@ -339,18 +287,6 @@ describe("Testing Consent Page", () => {
         // WHEN the component is rendered
         render(<Consent />);
 
-        //  the user accepts data protection agreement
-        const dpaCheckbox = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-        await userEvent.click(dpaCheckbox);
-
-        // AND Terms and Conditions are accepted
-        const checkBoxInput = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(checkBoxInput);
         // AND the user clicks the accept button
         await userEvent.click(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON));
 
@@ -500,20 +436,6 @@ describe("Testing Consent Page", () => {
         // WHEN the component is rendered
         render(<Consent />);
 
-        // AND the user accepts data protection agreement
-        const dpaCheckbox = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(dpaCheckbox);
-
-        // AND Terms and Conditions are accepted
-        const checkBoxInput = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(checkBoxInput);
-
         // AND the user clicks the accept button
         await userEvent.click(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON));
 
@@ -561,23 +483,10 @@ describe("Testing Consent Page", () => {
         // WHEN the component is rendered
         render(<Consent />);
 
-        // AND the user accepts data protection agreement
-        const dpaCheckbox = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-        await userEvent.click(dpaCheckbox);
-
-        // AND Terms and Conditions are accepted
-        const checkBoxInput = screen
-          .getByTestId(DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER)
-          .getElementsByTagName("input")[0] as HTMLInputElement;
-
-        await userEvent.click(checkBoxInput);
-
         // AND the user clicks the accept button
         await userEvent.click(screen.getByTestId(DATA_TEST_ID.ACCEPT_BUTTON));
 
-        // AND the user should be navigated to the login page
+        // AND the user should be navigated to the sensitive data page
         await waitFor(() => {
           expect(useNavigate()).toHaveBeenCalledWith(routerPaths.SENSITIVE_DATA, { replace: true });
         });

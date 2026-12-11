@@ -649,6 +649,8 @@
         "checkboxPrivacyPolicy": "He leído y acepto la <0>{{privacy_policy}}</0> de {{appName}}.",
         "areYouReady": "¿Estás listo para comenzar?",
         "acceptButton": "Sí, estoy listo",
+        "consentText": "Al hacer clic en 'Sí, acepto', aceptas los <0>{{terms_and_conditions}}</0> y la <1>{{privacy_policy}}</1> de {{appName}}.",
+        "acceptConsentButton": "Sí, acepto",
         "withSupportFrom": "Con el apoyo de",
         "modalApology": "Lamentamos que hayas decidido no aceptar los {{terms_and_conditions}} y la {{privacy_policy}}.",
         "modalCannotProceed": "No podrás continuar y se cerrará tu sesión",

@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { useTranslation, Trans } from "react-i18next";
-import { Box, Container, Checkbox, styled, Typography, useTheme, FormControlLabel, useMediaQuery } from "@mui/material";
+import { Box, Container, styled, Typography, useTheme, useMediaQuery } from "@mui/material";
 import { useSnackbar } from "src/theme/SnackbarProvider/SnackbarProvider";
 import { Language, UpdateUserPreferencesSpec } from "src/userPreferences/UserPreferencesService/userPreferences.types";
 import { getUserFriendlyErrorMessage, RestAPIError } from "src/error/restAPIError/RestAPIError";
@@ -39,10 +39,7 @@ export const DATA_TEST_ID = {
   ACCEPT_BUTTON: `consent-accept-button-${uniqueId}`,
   REJECT_BUTTON: `consent-reject-button-${uniqueId}`,
   CIRCULAR_PROGRESS: `consent-circular-progress-${uniqueId}`,
-  ACCEPT_CHECKBOX_CONTAINER: `consent-accept-consent-checkbox-container-${uniqueId}`,
-  ACCEPT_CHECKBOX_TEXT: `consent-accept-consent-text-${uniqueId}`,
-  ACCEPT_TERMS_AND_CONDITIONS_TEXT: `consent-accept-tc-text-${uniqueId}`,
-  ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER: `consent-accept-tc-checkbox-container-${uniqueId}`,
+  CONSENT_TEXT: `consent-text-${uniqueId}`,
   SUPPORT_CONTAINER: `consent-support-container-${uniqueId}`,
   GOOGLE_LOGO: `consent-google-logo-${uniqueId}`,
 };
@@ -51,11 +48,10 @@ const Consent: React.FC = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const isSmallMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  const isMobileOrTablet = useMediaQuery((theme: Theme) => theme.breakpoints.down("lg"));
   const navigate = useNavigate();
   const [isAccepting, setIsAccepting] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
-  const [isTCAccepted, setIsTCAccepted] = useState(false);
-  const [isDPAccepted, setIsDPAccepted] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
 
@@ -189,20 +185,6 @@ const Consent: React.FC = () => {
     }
   }, [enqueueSnackbar, navigate, t]);
 
-  /**
-   * Handle when a user checks terms and conditions checkbox
-   */
-  const handleTCChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setIsTCAccepted(event.target.checked);
-  };
-
-  /**
-   * Handle when a user checks the data protection agreement checkbox
-   */
-  const handleDPAChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setIsDPAccepted(event.target.checked);
-  };
-
   const termsAndConditionsLabel = t("consent.components.consentPage.termsAndConditions");
   const privacyPolicyLabel = t("consent.components.consentPage.privacyPolicy");
 
@@ -210,10 +192,20 @@ const Consent: React.FC = () => {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  const bodyTextSx = {
+    fontSize: isSmallMobile ? "0.875rem" : "1rem",
+    lineHeight: isSmallMobile ? 1.43 : 1.5,
+  };
+
   return (
     <Container
       maxWidth="xs"
-      sx={{ height: "100%", padding: theme.fixedSpacing(theme.tabiyaSpacing.lg) }}
+      sx={{
+        height: "100%",
+        padding: isSmallMobile
+          ? `${theme.fixedSpacing(theme.tabiyaSpacing.md)} ${theme.fixedSpacing(theme.tabiyaSpacing.lg)}`
+          : theme.fixedSpacing(theme.tabiyaSpacing.lg),
+      }}
       data-testid={DATA_TEST_ID.CONSENT_CONTAINER}
     >
       <Backdrop isShown={isLoggingOut} message={t("common.backdrop.loggingYouOut")} />
@@ -224,83 +216,52 @@ const Consent: React.FC = () => {
           flexDirection={"column"}
           textAlign={"start"}
           width={"100%"}
-          gap={theme.fixedSpacing(theme.tabiyaSpacing.lg)}
+          gap={isSmallMobile ? theme.fixedSpacing(theme.tabiyaSpacing.md) : theme.fixedSpacing(theme.tabiyaSpacing.lg)}
         >
-          <Typography variant="body2" gutterBottom data-testid={DATA_TEST_ID.AGREEMENT_BODY}>
-            {t("consent.components.consentPage.introPart1")}
-            <br />
-            <br />
-            <HighlightedSpan>{t("consent.components.consentPage.introHighlightResponsibly")}</HighlightedSpan>
-            <br />
-            <br />
-            {t("consent.components.consentPage.introPart2")}
-            <br />
-            <br />
-            {t("consent.components.consentPage.introPart3")}
-            <br />
-            <br />
-            {t("consent.components.consentPage.introPart4")}
-          </Typography>
-          <Box display={"flex"} flexDirection={"column"} gap={theme.tabiyaSpacing.lg}>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={isTCAccepted}
-                  onChange={handleTCChange}
-                  inputProps={{
-                    "aria-label": termsAndConditionsLabel,
-                  }}
-                  data-testid={DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_CHECKBOX_CONTAINER}
-                />
-              }
-              sx={{ alignItems: "flex-start" }}
-              label={
-                <Typography variant="body2" data-testid={DATA_TEST_ID.ACCEPT_TERMS_AND_CONDITIONS_TEXT}>
-                  <Trans
-                    i18nKey="consent.components.consentPage.checkboxTermsAndConditions"
-                    values={{ terms_and_conditions: termsAndConditionsLabel }}
-                    components={[
-                      <CustomLink
-                        onClick={() => handleExternalNavigationOnNewTab("https://www.tabiya.org/compass-terms-privacy")}
-                      />,
-                    ]}
-                  />
-                </Typography>
-              }
-            />
-
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={isDPAccepted}
-                  onChange={handleDPAChange}
-                  inputProps={{
-                    "aria-label": privacyPolicyLabel,
-                  }}
-                  data-testid={DATA_TEST_ID.ACCEPT_CHECKBOX_CONTAINER}
-                />
-              }
-              sx={{ alignItems: "flex-start" }}
-              label={
-                <Typography variant="body2" data-testid={DATA_TEST_ID.ACCEPT_CHECKBOX_TEXT}>
-                  <Trans
-                    i18nKey="consent.components.consentPage.checkboxPrivacyPolicy"
-                    values={{ privacy_policy: privacyPolicyLabel }}
-                    components={[
-                      <CustomLink
-                        onClick={() =>
-                          handleExternalNavigationOnNewTab("https://tabiya.org/compass-terms-privacy/#privacy-policy")
-                        }
-                      />,
-                    ]}
-                  />
-                </Typography>
-              }
-            />
+          <Box
+            display="flex"
+            flexDirection="column"
+            gap={
+              isSmallMobile
+                ? theme.fixedSpacing(theme.tabiyaSpacing.sm + theme.tabiyaSpacing.xs)
+                : theme.fixedSpacing(theme.tabiyaSpacing.md)
+            }
+            data-testid={DATA_TEST_ID.AGREEMENT_BODY}
+          >
+            <Typography variant="body2" sx={bodyTextSx}>
+              {t("consent.components.consentPage.introPart1")}
+            </Typography>
+            <Typography variant="body2" sx={bodyTextSx}>
+              <HighlightedSpan>{t("consent.components.consentPage.introHighlightResponsibly")}</HighlightedSpan>
+            </Typography>
+            <Typography variant="body2" sx={bodyTextSx}>
+              {t("consent.components.consentPage.introPart2")}
+            </Typography>
+            <Typography variant="body2" sx={bodyTextSx}>
+              {t("consent.components.consentPage.introPart3")}
+            </Typography>
+            <Typography variant="body2" sx={bodyTextSx}>
+              {t("consent.components.consentPage.introPart4")}
+            </Typography>
           </Box>
-          <Typography>
-            {t("consent.components.consentPage.areYouReady")}
-            <br />
+          <Typography variant="body2" sx={bodyTextSx} data-testid={DATA_TEST_ID.CONSENT_TEXT}>
+            <Trans
+              i18nKey="consent.components.consentPage.consentText"
+              values={{
+                terms_and_conditions: termsAndConditionsLabel,
+                privacy_policy: privacyPolicyLabel,
+              }}
+              components={[
+                <CustomLink
+                  onClick={() => handleExternalNavigationOnNewTab("https://www.tabiya.org/compass-terms-privacy")}
+                />,
+                <CustomLink
+                  onClick={() =>
+                    handleExternalNavigationOnNewTab("https://tabiya.org/compass-terms-privacy/#privacy-policy")
+                  }
+                />,
+              ]}
+            />
           </Typography>
         </Box>
         <Box
@@ -310,7 +271,7 @@ const Consent: React.FC = () => {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            marginTop: theme.spacing(2),
+            marginTop: isMobileOrTablet ? theme.fixedSpacing(theme.tabiyaSpacing.lg) : theme.spacing(2),
             gap: theme.tabiyaSpacing.xl,
           }}
         >
@@ -321,12 +282,12 @@ const Consent: React.FC = () => {
             fullWidth
             variant="contained"
             color="primary"
-            disabled={isAccepting || !isTCAccepted || !isDPAccepted || isRejecting}
+            disabled={isAccepting || isRejecting || isLoggingOut}
             disableWhenOffline={true}
             data-testid={DATA_TEST_ID.ACCEPT_BUTTON}
             onClick={handleAcceptedDPA}
           >
-            {t("consent.components.consentPage.acceptButton")}
+            {t("consent.components.consentPage.acceptConsentButton")}
           </PrimaryButton>
         </Box>
         <Box

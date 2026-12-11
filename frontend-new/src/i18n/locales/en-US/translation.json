@@ -649,6 +649,8 @@
         "checkboxPrivacyPolicy": "Nimesoma na ninakubali <0>{{privacy_policy}}</0> ya {{appName}}.",
         "areYouReady": "Uko tayari kuanza?",
         "acceptButton": "Ndio, niko tayari",
+        "consentText": "Kwa kubofya 'Ndiyo, ninakubali', unakubali <0>{{terms_and_conditions}}</0> na <1>{{privacy_policy}}</1> za {{appName}}.",
+        "acceptConsentButton": "Ndiyo, ninakubali",
         "withSupportFrom": "Kwa msaada kutoka",
         "modalApology": "Tunasikitika kwamba umechagua kutokubali {{terms_and_conditions}} na {{privacy_policy}}.",
         "modalCannotProceed": "Hutaweza kuendelea na uta",
