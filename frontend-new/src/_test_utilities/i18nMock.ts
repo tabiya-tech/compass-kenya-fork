@@ -73,27 +73,40 @@ jest.mock("react-i18next", () => {
   const Trans = ({ i18nKey, values, components }: any) => {
     const text = String(stableT(i18nKey, values));
 
-    // Extract content inside a numbered placeholder tag like <0>...</0>, <1>...</1>, etc.
-    const tagMatch = /<(\d+)>(.*?)<\/\1>/.exec(text);
-    const componentIndex = tagMatch ? Number.parseInt(tagMatch[1], 10) : -1;
-    const match = tagMatch?.[0];
-    const content = tagMatch?.[2];
+    // Extract content inside numbered placeholder tags like <0>...</0>, <1>...</1>, etc.
+    const tagRegex = /<(\d+)>(.*?)<\/\1>/g;
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
 
-    // If no placeholder is found or the corresponding component is missing,
-    // return the plain text, removing any leftover tags
-    if (!match || componentIndex < 0 || !components?.[componentIndex]) {
+    while ((match = tagRegex.exec(text)) !== null) {
+      const [fullMatch, indexStr, content] = match;
+      const componentIndex = Number.parseInt(indexStr, 10);
+
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+
+      if (components?.[componentIndex]) {
+        parts.push(
+          React.cloneElement(components[componentIndex], { key: `${componentIndex}-${match.index}` }, content)
+        );
+      } else {
+        parts.push(content);
+      }
+
+      lastIndex = match.index + fullMatch.length;
+    }
+
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+
+    if (parts.length === 0) {
       return React.createElement(React.Fragment, null, text.replaceAll(/<\/?(\d+)>/g, ""));
     }
 
-    // Split text around the placeholder and wrap the inner content with the corresponding component
-    const [before, after] = text.split(match);
-    return React.createElement(
-      React.Fragment,
-      null,
-      before,
-      React.cloneElement(components[componentIndex], {}, content),
-      after
-    );
+    return React.createElement(React.Fragment, null, ...parts);
   };
 
   return {
