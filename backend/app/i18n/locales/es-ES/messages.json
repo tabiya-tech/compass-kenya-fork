@@ -1,0 +1,101 @@
+{
+  "welcomeAgentFirstEncounter": "¡Bienvenido! Soy {app_name}, y estoy aquí para ayudarte a capturar y resaltar tus habilidades.\nAsí es como funciona este proceso:\n\n• Primero, te pediré una breve descripción de tu trabajo, incluyendo actividades no remuneradas como voluntariados o contribuciones familiares.\n• A medida que conversemos, tu CV tomará forma.\n• Una vez cubiertos los aspectos básicos, profundizaremos en cada experiencia para registrar los detalles clave.\n\nConcéntrate en lo que más te importa. La conversación toma aproximadamente 50 minutos en promedio (puede ser más larga dependiendo del número de experiencias), así que planea con tiempo.\nSi lo necesitas, puedes crear una cuenta y volver más tarde para continuar.\n\nSi tienes alguna pregunta, no dudes en hacerla.\n\n¿Listo para comenzar?",
+  "collectExperiences": {
+    "didNotUnderstand": "Perdón, no entendí eso. ¿Podrías reformularlo?",
+    "moveToOtherExperiences": "Pasemos a otras experiencias laborales.",
+    "finalMessage": "Gracias por compartir tus experiencias. Pasemos al siguiente paso.",
+    "noExperienceCollected": "Todavía no se ha recopilado información sobre experiencias.",
+    "allFieldsFilled": "Todos los campos han sido completados.",
+    "allFieldsNotFilled": "Aún hay campos sin completar.",
+    "workType": {
+      "formalWagedDescription": "trabajar para una empresa o el negocio de otra persona a cambio de dinero",
+      "unpaidTraineeDescription": "trabajo no remunerado como aprendiz en una empresa u organización",
+      "selfEmploymentDescription": "tener mi propio negocio, hacer trabajos por cuenta propia o por contrato",
+      "unseenUnpaidDescription": "trabajo no remunerado como voluntariado comunitario, cuidados a mi familia u otra, ayuda en un hogar",
+      "noneDescription": "sin experiencia laboral",
+      "notSupported": "tipo de trabajo no compatible"
+    },
+    "fields": {
+      "experienceTitle": "título de la experiencia",
+      "paidWork": "trabajo remunerado",
+      "workType": "tipo de trabajo",
+      "startDate": "fecha de inicio",
+      "endDate": "fecha de finalización",
+      "company": "empresa/receptor del trabajo",
+      "location": "ubicación"
+    },
+    "askAboutType": "¿Has tenido experiencias que incluyan: {experience_type}?",
+    "recapPrompt": "Hagamos un repaso y dame la oportunidad de corregir cualquier error.",
+    "education": {
+      "askAboutEducation": "Antes de explorar tus experiencias laborales, ¿has completado alguna educación postsecundaria — por ejemplo universidad, formación profesional, o capacitación vocacional?",
+      "courseTitle": "nombre del curso o programa",
+      "institution": "institución",
+      "transitionToWork": "Gracias por compartir tu historial educativo. Ahora hablemos de tus experiencias laborales."
+    }
+  },
+  "exploreExperiences": {
+    "noMoreExperiences": "Parece que no hay más experiencias para conversar.",
+    "skippedExperienceMissingDetails": "He omitido tu experiencia \"{experience_title}\" porque no compartiste suficientes detalles",
+    "finishedAll": "He terminado de explorar todas tus experiencias.",
+    "transitionToPreferences": "¡Excelente trabajo! He capturado todas tus habilidades y experiencias.\n\nAhora, voy a ayudarte a descubrir qué es lo más importante para ti en un trabajo. Esto me ayudará a recomendarte las mejores oportunidades.",
+    "noSkillsIdentified": "No se identificaron habilidades",
+    "linkAndRank": {
+      "summaryMessage": "Según la información proporcionada sobre tu experiencia como '{experience_title}', aquí tienes un breve resumen:\n\n{summary}\n\nPrincipales {top_count} habilidades demostradas:{skills_summary}"
+    }
+  },
+  "agentDirector": {
+    "finalMessage": "¡La conversación ha finalizado!",
+    "errorRetry": "Estoy teniendo algunas dificultades en este momento, ¿podrías repetir lo que dijiste?",
+    "allAgentsDone": "¡Conversación finalizada, todos los agentes han terminado!",
+    "forcefullyEnded": "La conversación se terminó de manera forzada"
+  },
+  "experience": {
+    "until": "hasta {end_date}",
+    "noTitleProvidedYet": "Sin título aún",
+    "workType": {
+      "short": {
+        "formalSectorWagedEmployment": "Trabajo asalariado",
+        "formalSectorUnpaidTraineeWork": "Práctica no remunerada",
+        "selfEmployment": "Autoempleo",
+        "unseenUnpaid": "Voluntariado/No remunerado"
+      }
+    }
+  },
+  "exploreSkills": {
+    "finalMessage": "¡Gracias por compartir estos detalles! Tengo toda la información que necesito.",
+    "question": {
+      "formalWaged": "¿Qué creés que es importante al trabajar en una empresa así?",
+      "selfEmployment": "¿Qué creés que es importante cuando sos tu propio jefe?",
+      "unseenUnpaid": "¿Qué creés que es más importante al ayudar en la comunidad o cuidar a otras personas?",
+      "education": "¿En qué área de tus estudios te sientes más seguro/a para aplicar en un entorno laboral?"
+    }
+  },
+  "preferenceElicitation": {
+    "experienceQuestionsIntro": "Ahora me gustaría entender qué es lo más importante para ti en un trabajo, cosas como el salario, el equilibrio entre la vida laboral y personal, la estabilidad laboral y el crecimiento profesional.",
+    "fallbackQuestionNoExperience": "Cuéntame sobre una tarea de trabajo que hayas disfrutado mucho: ¿qué la hizo satisfactoria?",
+    "fallbackQuestionWithCompany": "Mencionaste que trabajaste en {company}. ¿Qué fue lo que más disfrutaste de ese trabajo?",
+    "fallbackQuestionWithExperience": "Mencionaste que trabajaste como {experience_title}. ¿Qué fue lo que más disfrutaste de ese trabajo?",
+    "fallbackQuestionGeneric": "Cuéntame sobre tu experiencia laboral más reciente. ¿Qué fue lo que más disfrutaste de ella?",
+    "vignetteChoosePrompt": "¿Cuál preferirías y por qué?",
+    "gateFallbackQuestion1": "¿Qué es más importante para ti: un salario alto con menos estabilidad, o un salario moderado con buena estabilidad laboral?",
+    "gateFallbackQuestion2": "¿Cómo te sientes trabajando en equipo frente a trabajar de forma independiente la mayor parte del tiempo?",
+    "gateFallbackQuestion3": "Si tuvieras que elegir, ¿preferirías un trabajo desafiante y de ritmo rápido, o uno estable y predecible?",
+    "wrapupMessage": "¡Genial! He aprendido mucho sobre tus preferencias.\n\nEsto es lo que entiendo sobre lo que te importa en un trabajo:\n\n{summary}\n\nEsto me ayudará a sugerirte oportunidades que sean una buena opción para ti. ¿Te parece correcto?",
+    "alreadyComplete": "Ya he registrado tus preferencias. ¡Pasemos a encontrar oportunidades para ti!",
+    "errorRetry": "Estoy teniendo algunos problemas en este momento. ¿Podrías intentarlo de nuevo?",
+    "followUpFallback": "¿Podrías contarme más sobre tu elección?",
+    "followUpFallbackNoVignette": "¿Podrías contarme un poco más sobre por qué elegiste esa opción?",
+    "bws": {
+      "occupationIntro": "¡Genial! Ahora que entiendo lo que te importa en un trabajo, vamos a averiguar qué áreas profesionales generales te interesan más.\n\nTe mostraré grupos de tipos de trabajo. Para cada grupo, dime:\n• ¿Qué tipo de trabajo te gustaría **más** tener?\n• ¿Cuál te gustaría **menos**?\n\n",
+      "questionHeader": "**Pregunta {task_number} de {total_tasks}**\n\n",
+      "occupationListHeader": "Aquí tienes 5 tipos de trabajo:\n\n",
+      "occupationItemFallback": "Ocupación {code}",
+      "occupationChoosePrompt": "¿Cuál te gustaría hacer **más**? ¿Y cuál te gustaría hacer **menos**?\n",
+      "example": "\n_Ejemplo: \"Más: B, Menos: D\" o \"Prefiero C y no me gusta A\"_",
+      "waIntro": "¡Genial! Ahora que entiendo lo que te importa en un trabajo, vamos a averiguar qué actividades laborales te interesan más.\n\nTe mostraré grupos de actividades laborales. Para cada grupo, dime:\n• ¿Qué actividad **disfrutarías más** haciendo en el trabajo?\n• ¿Cuál **disfrutarías menos**?\n\n",
+      "waListHeader": "Aquí tienes 5 actividades laborales:\n\n",
+      "waChoosePrompt": "¿Cuál **disfrutarías más**? ¿Y cuál **disfrutarías menos**?\n",
+      "parseFailure": "No entendí tu respuesta. Por favor indica qué opción te gusta MÁS y cuál te gusta MENOS usando letras (A-E) o números (1-5). Por ejemplo: 'Más: B, Menos: D'"
+    }
+  }
+}

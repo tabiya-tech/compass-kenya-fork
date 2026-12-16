@@ -1,0 +1,17 @@
+__pycache__
+venv-backend
+.env
+keys
+test_output/
+.idea/
+logs/
+feedback-reports/
+exports/session_logs/
+session_logs/
+
+# Generated offline optimization outputs
+offline_output/
+
+exports/
+evaluation_tests/test_output/
+evaluation_tests/golden_transcripts/output/

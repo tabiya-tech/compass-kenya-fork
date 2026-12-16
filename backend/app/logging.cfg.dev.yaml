@@ -1,0 +1,37 @@
+version: 1
+disable_existing_loggers: False
+formatters:
+  standard:
+    format: '%(asctime)s - %(name)s - %(levelname)s - session:%(session_id)s - user:%(user_id)s - %(message)s'
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: standard
+    stream: ext://sys.stdout
+    filters: [session_filter]
+  file:
+    class: logging.handlers.RotatingFileHandler
+    level: DEBUG
+    formatter: standard
+    maxBytes: 1000000 # 1 MB
+    backupCount: 10
+    filters: [session_filter]
+    filename: {PROJECT_BASE_PATH}/logs/logfile.log
+loggers:
+  _template: &template_logger  # Define an anchor
+    level: DEBUG
+    handlers: [ console, file ]
+    propagate: yes
+  #CollectExperiencesAgent: *template_logger
+  #WelcomeAgent: *template_logger
+  #SkillExplorerAgent: *template_logger
+  #FarewellAgent: *template_logger
+  #app.middleware.brotli_request: *template_logger
+filters:
+  session_filter:
+    (): app.logger.SessionIdLogFilter
+
+root:
+  level: INFO
+  handlers: [ console, file ]

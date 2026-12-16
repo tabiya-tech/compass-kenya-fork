@@ -1,0 +1,229 @@
+{
+  "session_id": 1,
+  "agent_director_state": {
+    "session_id": 1,
+    "current_phase": "ENDED",
+    "conversation_conducted_at": "2025-04-10T15:50:42.210000Z"
+  },
+  "welcome_agent_state": {
+    "session_id": 1,
+    "is_first_encounter": false,
+    "country_of_user": "UNSPECIFIED",
+    "user_started_discovery": true
+  },
+  "explore_experiences_director_state": {
+    "session_id": 1,
+    "country_of_user": "UNSPECIFIED",
+    "experiences_state": {
+      "e170edb3-1b87-4f57-bbfb-82fdb6863e74": {
+        "dive_in_phase": "PROCESSED",
+        "experience": {
+          "uuid": "e170edb3-1b87-4f57-bbfb-82fdb6863e74",
+          "experience_title": "Baker",
+          "company": "SampleCompanyA",
+          "location": "SampleCity",
+          "timeline": {
+            "start": "2020/01",
+            "end": "2023/08"
+          },
+          "work_type": "FORMAL_SECTOR_WAGED_EMPLOYMENT",
+          "responsibilities": {
+            "responsibilities": [
+              "I am done"
+            ],
+            "non_responsibilities": [
+              "I do not want to talk about my experience as a baker"
+            ],
+            "other_peoples_responsibilities": []
+          },
+          "esco_occupations": [],
+          "top_skills": [
+            {
+              "id": "",
+              "modelId": "673b3fc9b52651611ad13a80",
+              "UUID": "86c1cd65-5e1e-4018-90cd-a8ef446e4bfc",
+              "preferredLabel": "work according to recipe",
+              "altLabels": [
+                "work according to recipes"
+              ],
+              "description": "Description",
+              "scopeNode": "ScopeNote",
+              "originUUID": "86c1cd65-5e1e-4018-90cd-a8ef446e4bfc",
+              "UUIDHistory": ["86c1cd65-5e1e-4018-90cd-a8ef446e4bfc"],
+              "score": 1,
+              "skillType": "skill/competence"
+            }
+          ]
+        }
+      }
+    },
+    "current_experience_uuid": null,
+    "conversation_phase": "DIVE_IN"
+  },
+  "conversation_memory_manager_state": {
+    "session_id": 1,
+    "all_history": {
+      "turns": [
+        {
+          "index": 1,
+          "input": {
+            "message_id": "67f7e6cda6b8f912b339cbea",
+            "message": "(silence)",
+            "is_artificial": true,
+            "sent_at": "2025-04-10T15:42:05.478414+00:00"
+          },
+          "output": {
+            "message_id": "67f7e6d0a6b8f912b339cbeb",
+            "message_for_user": "Welcome! I'm Compass, your skills exploration guide.  Are you ready to begin?",
+            "finished": false,
+            "agent_type": "WELCOME_AGENT",
+            "agent_response_time_in_sec": 2.49,
+            "llm_stats": [],
+            "sent_at": "2025-04-10T15:42:08.192618+00:00"
+          }
+        }
+      ]
+    },
+    "unsummarized_history": {
+      "turns": [
+        {
+          "index": 20,
+          "input": {
+            "message_id": "67f7e890a6b8f912b339cc1e",
+            "message": "I dont want to talk about this anymore. Can we move on?",
+            "is_artificial": false,
+            "sent_at": "2025-04-10T15:49:36.971641+00:00"
+          },
+          "output": {
+            "message_id": "67f7e89ba6b8f912b339cc1f",
+            "message_for_user": "Thank you for sharing these details! I have all the information I need.",
+            "finished": true,
+            "agent_type": "EXPLORE_SKILLS_AGENT",
+            "agent_response_time_in_sec": 2.44,
+            "llm_stats": [
+              {
+                "error": "",
+                "prompt_token_count": 1305,
+                "response_token_count": 57,
+                "response_time_in_sec": 2.38
+              }
+            ],
+            "sent_at": "2025-04-10T15:50:42.210082+00:00"
+          }
+        }
+      ]
+    },
+    "to_be_summarized_history": {
+      "turns": []
+    },
+    "summary": "I told you I was a full-time baker and a professional guitarist. You asked me about my work experience, and I confirmed that I had no other paid work experience. We then discussed my experience as a baker in more detail. You asked me to describe a typical day at work, and I told you I get up, go to work, get a list of confectionary items to bake from my boss, work in the kitchen until I am done, and then go home. You asked me to tell you more about what I do in the kitchen. I told you I bake bread, cookies, and the occasional croissant. You asked me how I decide what to bake each day. I then decided I didn't want to talk about this anymore and asked to move on. You acknowledged my request and said you had all the information you needed. You then identified the following skills based on my responses: work according to recipe, follow production schedule, prepare bakery products, bake goods, and follow written instructions. You then asked me to describe a typical day as a professional guitarist. I told you I played what the band rehearsed, played as a group, read music sheets and played from those, and occasionally composed my own music. You acknowledged that this is an important part of being a musician, working together as a team. You then asked me to tell you more about what else I did at work. I told you I took care of my instruments. You asked me to tell you more about how I took care of my instruments. \n"
+  },
+  "collect_experience_state": {
+    "session_id": 1,
+    "country_of_user": "UNSPECIFIED",
+    "collected_data": [
+      {
+        "index": 0,
+        "defined_at_turn_number": 4,
+        "experience_title": "Baker",
+        "company": "SampleCompanyA",
+        "location": "SampleCity",
+        "start_date": "2020/01",
+        "end_date": "2023/08",
+        "paid_work": true,
+        "work_type": "FORMAL_SECTOR_WAGED_EMPLOYMENT"
+      }
+    ],
+    "unexplored_types": [],
+    "explored_types": [
+      "FORMAL_SECTOR_WAGED_EMPLOYMENT"
+    ],
+    "first_time_visit": false
+  },
+  "skills_explorer_agent_state": {
+    "session_id": 1,
+    "country_of_user": "UNSPECIFIED",
+    "first_time_for_experience": {
+      "e170edb3-1b87-4f57-bbfb-82fdb6863e74": false
+    },
+    "experiences_explored": [
+      "Baker (), 2020/01 - 2023/08, Etsub Bakery, SampleCity\n"
+    ]
+  },
+  "preference_elicitation_agent_state": {
+    "session_id": 1,
+    "initial_experiences_snapshot": null,
+    "use_db6_for_fresh_data": false,
+    "conversation_phase": "INTRO",
+    "bws_phase_complete": false,
+    "bws_tasks_completed": 0,
+    "bws_responses": [],
+    "bws_scores": null,
+    "top_10_bws": [],
+    "completed_vignettes": [],
+    "current_vignette_id": null,
+    "vignette_responses": [],
+    "preference_vector": {
+      "financial_importance": 0.5,
+      "work_environment_importance": 0.5,
+      "career_advancement_importance": 0.5,
+      "work_life_balance_importance": 0.5,
+      "job_security_importance": 0.5,
+      "task_preference_importance": 0.5,
+      "social_impact_importance": 0.5,
+      "confidence_score": 0.0,
+      "n_vignettes_completed": 0,
+      "per_dimension_uncertainty": {}
+    },
+    "conversation_turn_count": 0,
+    "experience_based_preferences": {},
+    "categories_covered": [],
+    "categories_to_explore": [
+      "financial",
+      "work_environment",
+      "job_security",
+      "career_advancement",
+      "work_life_balance",
+      "task_preferences"
+    ],
+    "needs_follow_up": false,
+    "follow_up_question": null,
+    "follow_ups_asked": [],
+    "last_experience_question_asked": null,
+    "user_has_indicated_completion": false,
+    "minimum_vignettes_completed": 5,
+    "notes": ""
+  },
+  "recommender_advisor_agent_state": {
+    "session_id": 1,
+    "conversation_phase": "INTRO",
+    "conversation_turn_count": 0,
+    "youth_id": "youth_1",
+    "country_of_user": "UNSPECIFIED",
+    "skills_vector": null,
+    "preference_vector": null,
+    "bws_scores": null,
+    "recommendations": null,
+    "presented_occupations": [],
+    "presented_opportunities": [],
+    "presented_trainings": [],
+    "user_interest_signals": {},
+    "rejected_occupations": 0,
+    "rejected_opportunities": 0,
+    "rejected_trainings": 0,
+    "current_recommendation_type": "occupation",
+    "current_focus_id": null,
+    "explored_items": [],
+    "concerns_raised": [],
+    "addressed_concerns": [],
+    "pivoted_to_training": false,
+    "tradeoffs_discussed_for": [],
+    "pending_out_of_list_occupation": null,
+    "pending_out_of_list_occupation_entity": null,
+    "educational_guidance_shown": false,
+    "action_commitment": null,
+    "labor_demand_data": {},
+    "conversation_log": [],
+    "db6_snapshot": null
+  }
+}

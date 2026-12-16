@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Chat render tests should render the Chat component with all its children 1`] = `
+<div
+  class="MuiBox-root css-1kuqfkb"
+  data-testid="chat-container-b7ea1e82-0002-432d-a768-11bdcd186e1d"
+  is-initialized="true"
+>
+  <div
+    class="MuiBox-root css-1bzbenu"
+  >
+    <div
+      data-testid="chat-header-container-7413b63a-887b-4f41-b930-89e9770db12b"
+    />
+  </div>
+  <div
+    class="MuiBox-root css-1q9e775"
+  >
+    <div
+      data-testid="chat-progress-bar-container-2a76494f-351d-409d-ba58-e1b2cfaf2a53"
+    >
+      COLLECT_EXPERIENCES
+       - 
+      50
+      %
+    </div>
+  </div>
+  <div
+    class="MuiBox-root css-1xlg3uf"
+  >
+    <div
+      data-testid="chat-list-container-0397ee51-f637-4453-9e2f-5cc8900c9554"
+    />
+  </div>
+  <div
+    class="MuiBox-root css-msw3ti"
+  >
+    <div
+      data-testid="chat-message-field-container-2a76494f-351d-409d-ba58-e1b2cfaf2a53"
+    />
+  </div>
+</div>
+`;

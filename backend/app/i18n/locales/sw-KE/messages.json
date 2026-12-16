@@ -1,0 +1,101 @@
+{
+  "welcomeAgentFirstEncounter": "Karibu kwenye {app_name}! Mimi ni mwelekezi wako wa kidijitali, niko hapa kukusaidia kutambua ujuzi wako na kugundua nafasi bora za kazi au taaluma zinazokufaa 🙂.\n\nHivi ndivyo tutakavyofanya:\n\n- **Eleza ujuzi wako:** Tutazungumza kuhusu kazi zako za awali, vibarua, kazi za nyumbani, na kazi za kujitolea. Pia unaweza kupakia (upload) CV yako ili kuturahisishia kazi!\n- **Gundua vitu unavyopendelea:** Nitakuonyesha mifano mifupi ya mazingira ya kazi ili kusaidia kujua ni nini muhimu zaidi kwako katika kazi, na ni majukumu gani unapenda kufanya.\n- **Pata mapendekezo:** Mwishowe, nitakupendekezea njia za kukuza taaluma na kazi mahususi zinazolingana na wasifu wako.\n\n**Unaweza kuwasiliana nami kwa Kiswahili, au Kiingereza (English works perfectly too!).** Usijali kuhusu kutumia lugha rasmi sana — tumia tu maneno yako ya kawaida, au hata kuchanganya lugha!\n\nWasifu na CV yako inajihifadhi yenyewe (saves automatically) tunapoendelea, kwa hivyo ukihitaji kupumzika kidogo, unaweza kurudi na kuendelea pale ulipoishia. Pia unaweza kurudi wakati wowote kupakua (download) au kurekebisha CV yako, hata baada ya mazungumzo yetu kuisha!\n\n**Uko tayari kuanza? / Ready to get started?** 🚀\nIli kuanza, andika tu \"Niko tayari\" au \"Twende!\" kisha utume.\n*(To begin, just type \"I am ready\" or \"Let's go!\" and hit send!)*",
+  "collectExperiences": {
+    "didNotUnderstand": "Samahani, sikuelewa. Tafadhali sema tena kwa njia nyingine?",
+    "moveToOtherExperiences": "Tuendelee na uzoefu mwingine wa kazi.",
+    "finalMessage": "Asante kwa kushiriki uzoefu wako. Tuendelee na hatua inayofuata.",
+    "noExperienceCollected": "Hakuna data ya uzoefu iliyokusanywa bado",
+    "allFieldsFilled": "Sehemu zote zimejazwa.",
+    "allFieldsNotFilled": "Sehemu zote hazijajazwa.",
+    "workType": {
+      "formalWagedDescription": "kufanya kazi kwa kampuni au biashara ya mtu mwingine kwa pesa",
+      "unpaidTraineeDescription": "kazi isiyolipwa kama mfunzwa kwa kampuni au shirika",
+      "selfEmploymentDescription": "kuendesha biashara yako mwenyewe, kufanya kazi ya kujitegemea au mkataba",
+      "unseenUnpaidDescription": "kazi isiyolipwa kama kujitolea kwa jamii, kutunza familia yako au nyingine, kusaidia nyumbani",
+      "noneDescription": "hakuna uzoefu wa kazi",
+      "notSupported": "Aina hii ya kazi haitumiki"
+    },
+    "fields": {
+      "experienceTitle": "jina la uzoefu",
+      "paidWork": "kazi ya kulipwa",
+      "workType": "aina ya kazi",
+      "startDate": "tarehe ya kuanza",
+      "endDate": "tarehe ya kumaliza",
+      "company": "kampuni/mpokeaji wa kazi",
+      "location": "mahali"
+    },
+    "askAboutType": "Umewahi kuwa na uzoefu unaojumuisha: {experience_type}?",
+    "recapPrompt": "Tuangalie tena, na unipe nafasi ya kusahihisha makosa yoyote.",
+    "education": {
+      "askAboutEducation": "Kabla ya kuchunguza uzoefu wako wa kazi, je, umekamilisha elimu yoyote ya baada ya sekondari — kwa mfano chuo kikuu, TVET, chuo, au mafunzo ya ufundi?",
+      "courseTitle": "jina la kozi au programu",
+      "institution": "taasisi",
+      "transitionToWork": "Asante kwa kushiriki historia yako ya elimu. Sasa tuzungumze kuhusu uzoefu wako wa kazi."
+    }
+  },
+  "exploreExperiences": {
+    "noMoreExperiences": "Inaonekana hakuna uzoefu zaidi wa kujadili.",
+    "skippedExperienceMissingDetails": "Nimepita uzoefu wako \"{experience_title}\" kwa sababu hukushiriki maelezo ya kutosha",
+    "finishedAll": "Nimekamilisha kuchunguza uzoefu wako wote.",
+    "transitionToPreferences": "Kazi nzuri! Nimekumbukumbu ujuzi wako na uzoefu wako wote.\n\nIfuatayo, nitakusaidia kugundua kinachokuhusu zaidi katika kazi. Hii itanisaidia kukupendekezea fursa bora zaidi.",
+    "noSkillsIdentified": "Hakuna ujuzi uliotambuliwa",
+    "linkAndRank": {
+      "summaryMessage": "Kulingana na taarifa uliyotoa kuhusu uzoefu wako kama '{experience_title}', hapa kuna muhtasari mfupi:\n\n{summary}\n\nUjuzi {top_count} wa juu ulioonyeshwa:{skills_summary}"
+    }
+  },
+  "agentDirector": {
+    "finalMessage": "Mazungumzo yamekamilika!",
+    "errorRetry": "Ninakabiliwa na matatizo fulani kwa sasa, tafadhali rudia ulichosema?",
+    "allAgentsDone": "Mazungumzo yamekamilika, mawakala wote wamemaliza!",
+    "forcefullyEnded": "Mazungumzo yameisha kwa nguvu"
+  },
+  "experience": {
+    "until": "hadi {end_date}",
+    "noTitleProvidedYet": "Jina la kazi bado halijatolewa",
+    "workType": {
+      "short": {
+        "formalSectorWagedEmployment": "Ajira ya Mshahara",
+        "formalSectorUnpaidTraineeWork": "Mfunzwa",
+        "selfEmployment": "Kujiajiri",
+        "unseenUnpaid": "Kujitolea/Bila Malipo"
+      }
+    }
+  },
+  "exploreSkills": {
+    "finalMessage": "Asante kwa kushiriki maelezo haya! Nina taarifa zote ninazohitaji.",
+    "question": {
+      "formalWaged": "Unafikiri ni nini muhimu unapofanya kazi katika kampuni kama hiyo?",
+      "selfEmployment": "Unafikiri ni nini muhimu unapokuwa bosi wako mwenyewe?",
+      "unseenUnpaid": "Unafikiri ni nini muhimu zaidi unaposaidia jamii au kutunza wengine?",
+      "education": "Ni eneo gani la masomo yako unalojisikia kuwa na uwezo zaidi wa kutumia katika mazingira ya kazi?"
+    }
+  },
+  "preferenceElicitation": {
+    "experienceQuestionsIntro": "Sasa ningependa kuelewa kinachokuhusu zaidi katika kazi - mambo kama mshahara, uwiano kati ya kazi na maisha, usalama wa kazi, na ukuaji wa kikazi.",
+    "fallbackQuestionNoExperience": "Nieleze kuhusu kazi fulani uliyofurahia sana - ni nini kilichoifanya iwe ya kuridhisha?",
+    "fallbackQuestionWithCompany": "Ulitaja kuwa ulifanya kazi katika {company}. Ni nini ulichofurahia zaidi kuhusu kazi hiyo?",
+    "fallbackQuestionWithExperience": "Ulitaja kuwa ulifanya kazi kama {experience_title}. Ni nini ulichofurahia zaidi kuhusu kazi hiyo?",
+    "fallbackQuestionGeneric": "Nieleze kuhusu kazi yako ya hivi karibuni zaidi. Ni nini ulichofurahia zaidi kuihusu?",
+    "vignetteChoosePrompt": "Ungependelea ipi, na kwa nini?",
+    "gateFallbackQuestion1": "Ni kipi muhimu zaidi kwako — mshahara mkubwa wenye uthabiti mdogo, au mshahara wa wastani wenye usalama mkubwa wa kazi?",
+    "gateFallbackQuestion2": "Unajisikiaje kufanya kazi katika timu ikilinganishwa na kufanya kazi peke yako kwa muda mwingi?",
+    "gateFallbackQuestion3": "Ungelazimika kuchagua, ungependelea kazi yenye changamoto na kasi, au yenye utulivu na inayotabirika?",
+    "wrapupMessage": "Vizuri! Nimejifunza mengi kuhusu mapendeleo yako.\n\nHaya ndiyo ninayoelewa kuhusu kinachokuhusu katika kazi:\n\n{summary}\n\nHii itanisaidia kukupendekezea fursa zinazokufaa. Je, hii inaonekana sawa?",
+    "alreadyComplete": "Tayari nimerekodi mapendeleo yako. Tuendelee kutafuta fursa kwa ajili yako!",
+    "errorRetry": "Nina matatizo fulani kwa sasa. Tafadhali unaweza kujaribu tena?",
+    "followUpFallback": "Unaweza kunieleza zaidi kuhusu chaguo lako?",
+    "followUpFallbackNoVignette": "Unaweza kunieleza zaidi kwa nini ulichagua chaguo hilo?",
+    "bws": {
+      "occupationIntro": "Vizuri! Sasa kwa kuwa naelewa kinachokuhusu katika kazi, hebu tubaini ni maeneo gani mapana ya kazi yanayokuvutia zaidi.\n\nNitakuonyesha makundi ya aina za kazi. Kwa kila kundi, niambie:\n• Ni aina gani ya kazi ungependa **zaidi** kuwa nayo?\n• Ni ipi ungependa **kidogo** zaidi?\n\n",
+      "questionHeader": "**Swali {task_number} kati ya {total_tasks}**\n\n",
+      "occupationListHeader": "Hizi ni aina 5 za kazi:\n\n",
+      "occupationItemFallback": "Kazi {code}",
+      "occupationChoosePrompt": "Ni ipi ungependa kuifanya **zaidi**? Na ni ipi ungependa kuifanya **kidogo** zaidi?\n",
+      "example": "\n_Mfano: \"Zaidi: B, Kidogo: D\" au \"Napendelea C na sipendi A\"_",
+      "waIntro": "Vizuri! Sasa kwa kuwa naelewa kinachokuhusu katika kazi, hebu tubaini ni shughuli zipi za kazi zinazokuvutia zaidi.\n\nNitakuonyesha makundi ya shughuli za kazi. Kwa kila kundi, niambie:\n• Ni shughuli ipi ungefurahia **zaidi** kuifanya kazini?\n• Ni ipi ungefurahia **kidogo** zaidi?\n\n",
+      "waListHeader": "Hizi ni shughuli 5 za kazi:\n\n",
+      "waChoosePrompt": "Ni ipi ungefurahia **zaidi**? Na ni ipi ungefurahia **kidogo** zaidi?\n",
+      "parseFailure": "Sikuelewa jibu lako. Tafadhali onyesha ni chaguo lipi unalopenda ZAIDI na lipi unalopenda KIDOGO zaidi ukitumia herufi (A-E) au namba (1-5). Kwa mfano: 'Zaidi: B, Kidogo: D'"
+    }
+  }
+}
