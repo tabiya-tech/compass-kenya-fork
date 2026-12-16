@@ -10,6 +10,8 @@ import { getRandomString } from "./_test_utilities/specialCharacters";
 import { createTransport } from "@sentry/core";
 import { setupFetchSpy } from "./_test_utilities/fetchSpy";
 import brotliPromise from "brotli-wasm";
+import { RestAPIError } from "src/error/restAPIError/RestAPIError";
+import ErrorConstants from "src/error/restAPIError/RestAPIError.constants";
 
 // Mock all the required dependencies
 jest.mock("@sentry/react", () => ({
@@ -309,6 +311,44 @@ describe("sentryInit", () => {
       expect(console.error).not.toHaveBeenCalled();
       // AND no warning should be logged
       expect(console.warn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("beforeSend", () => {
+    beforeEach(() => {
+      // Provide a valid config so initSentry does not log a "config not available" warning
+      // that would leak into the (no-beforeEach) sentryTransport describe below.
+      (getSentryConfig as jest.Mock).mockReturnValue("{}");
+    });
+
+    function getCapturedBeforeSend(): (event: any, hint: any) => any {
+      initSentry();
+      const initArgs = (Sentry.init as jest.Mock).mock.calls[0][0];
+      return initArgs.beforeSend;
+    }
+
+    test("should drop an event that matches a noise filter", () => {
+      // GIVEN beforeSend has been registered with Sentry.init
+      const beforeSend = getCapturedBeforeSend();
+      // AND an event caused by a network drop
+      const givenEvent = { tags: {} };
+      const givenHint = {
+        originalException: new RestAPIError(
+          "Service",
+          "fn",
+          "GET",
+          "/path",
+          0,
+          ErrorConstants.ErrorCodes.FAILED_TO_FETCH,
+          "Request failed"
+        ),
+      };
+
+      // WHEN beforeSend is invoked
+      const actualEvent = beforeSend(givenEvent, givenHint);
+
+      // THEN the event is not sent
+      expect(actualEvent).toBeNull();
     });
   });
 });
