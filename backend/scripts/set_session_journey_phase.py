@@ -75,6 +75,9 @@ def _populate_for_preference_elicitation(state: ApplicationState) -> None:
         )
         for exp in explored
     ]
+    # The user context was extracted from the old experiences: clear it, so it is extracted again from these
+    pref.user_context = None
+    pref.user_context_extraction_attempts = 0
 
 
 def _populate_for_matching(state: ApplicationState) -> None:
