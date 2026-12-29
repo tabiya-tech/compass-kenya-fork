@@ -255,6 +255,7 @@ Example Output:
 
         if response is None:
             # Failed to extract, return default
+            self._logger.error("The LLM returned no usable user context, using default")
             return ExtractedUserContext()
 
         return response

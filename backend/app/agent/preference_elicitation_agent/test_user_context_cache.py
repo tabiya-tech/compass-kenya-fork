@@ -109,22 +109,43 @@ class TestUserContextIsKeptInState:
         assert agent._user_context == given_context
 
     @pytest.mark.asyncio
-    async def test_failed_extraction_is_not_retried_on_every_turn(self):
+    async def test_failed_extraction_is_retried_once_on_a_later_turn(self):
         # GIVEN a session with experiences
         state = PreferenceElicitationAgentState(session_id=1, initial_experiences_snapshot=_experiences())
         # AND the extraction failed and fell back to the default context on the first request
         first_agent, first_extract = _new_agent(state, UserContext())
         await first_agent._extract_user_context()
         first_extract.assert_awaited_once()
+        assert state.user_context is None
 
-        # WHEN a fresh agent handles the next request
+        # WHEN a fresh agent handles the next request, and the extraction works this time
         second_agent, second_extract = _new_agent(state, _extracted_context())
         await second_agent._extract_user_context()
 
+        # THEN the extraction is run again
+        second_extract.assert_awaited_once()
+        # AND its result is kept for the rest of the session
+        assert second_agent._user_context == _extracted_context()
+        assert state.user_context == _extracted_context()
+
+    @pytest.mark.asyncio
+    async def test_failed_extraction_is_not_retried_on_every_turn(self):
+        # GIVEN a session with experiences
+        state = PreferenceElicitationAgentState(session_id=1, initial_experiences_snapshot=_experiences())
+        # AND the extraction failed on the first two requests
+        for _ in range(2):
+            agent, extract_context = _new_agent(state, UserContext())
+            await agent._extract_user_context()
+            extract_context.assert_awaited_once()
+
+        # WHEN a fresh agent handles the next request
+        third_agent, third_extract = _new_agent(state, _extracted_context())
+        await third_agent._extract_user_context()
+
         # THEN the extraction is not run again
-        second_extract.assert_not_awaited()
+        third_extract.assert_not_awaited()
         # AND the default context is used
-        assert second_agent._user_context == UserContext()
+        assert third_agent._user_context == UserContext()
 
     @pytest.mark.asyncio
     @patch(_PREWARM, new_callable=AsyncMock)
@@ -147,18 +168,21 @@ class TestUserContextPersistence:
 
     def test_user_context_survives_a_save_and_load(self):
         # GIVEN a state with a user context
-        given_state = PreferenceElicitationAgentState(session_id=1, user_context=_extracted_context())
+        given_state = PreferenceElicitationAgentState(session_id=1, user_context=_extracted_context(),
+                                                      user_context_extraction_attempts=1)
 
         # WHEN it is saved and loaded again
         actual_state = PreferenceElicitationAgentState.from_document(given_state.model_dump())
 
-        # THEN the user context is the same
+        # THEN the user context and the number of attempts are the same
         assert actual_state.user_context == given_state.user_context
+        assert actual_state.user_context_extraction_attempts == 1
 
     def test_session_saved_before_the_field_existed_has_no_user_context(self):
         # GIVEN a document saved before the user context was kept in the state
         given_document = PreferenceElicitationAgentState(session_id=1).model_dump()
         del given_document["user_context"]
+        del given_document["user_context_extraction_attempts"]
 
         # WHEN it is loaded
         actual_state = PreferenceElicitationAgentState.from_document(given_document)

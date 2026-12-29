@@ -51,6 +51,9 @@ class PreferenceElicitationAgentState(BaseModel):
     None until it has been extracted (also for sessions saved before this field existed).
     """
 
+    user_context_extraction_attempts: int = 0
+    """How many turns have tried to extract the user context (bounded, see the agent)"""
+
     use_db6_for_fresh_data: bool = False
     """
     Enable fetching fresh experiences from youth database.
@@ -303,6 +306,7 @@ class PreferenceElicitationAgentState(BaseModel):
             session_id=doc["session_id"],
             initial_experiences_snapshot=initial_experiences_snapshot,
             user_context=UserContext(**doc["user_context"]) if doc.get("user_context") else None,
+            user_context_extraction_attempts=doc.get("user_context_extraction_attempts", 0),
             use_db6_for_fresh_data=doc.get("use_db6_for_fresh_data", False),
             conversation_phase=doc.get("conversation_phase", "INTRO"),
             # BWS fields

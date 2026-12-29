@@ -71,6 +71,10 @@ except ImportError:
     StoppingCriterion = None
     AdaptiveConfig = None
 
+# How many turns may try to extract the user context before the default context is kept for the session.
+# The extraction is bounded, so one retry after a transient failure is cheap; retrying on every turn is not.
+_MAX_USER_CONTEXT_EXTRACTION_ATTEMPTS = 2
+
 # Default schema path — can be overridden via ADAPTIVE_SCHEMA_PATH env var
 _DEFAULT_SCHEMA_PATH = (
     Path(__file__).parent / "config" / "preference_parameters.json"
@@ -500,9 +504,18 @@ class PreferenceElicitationAgent(Agent):
         )
 
         self._user_context = await self._context_extractor.extract_context(experiences)
-        # Keep it, even when it is the default context because the extraction failed:
-        # retrying on every turn is what made the preference turns slow.
-        self._state.user_context = self._user_context
+        self._state.user_context_extraction_attempts += 1
+
+        # The extractor returns the default context when it fails. Retry on a later turn,
+        # but only a bounded number of times: retrying on every turn is what made the preference turns slow.
+        extraction_failed = self._user_context == UserContext()
+        if not extraction_failed or self._state.user_context_extraction_attempts >= _MAX_USER_CONTEXT_EXTRACTION_ATTEMPTS:
+            self._state.user_context = self._user_context
+        if extraction_failed:
+            self.logger.warning(
+                "User context extraction returned the default context (attempt %d of %d)",
+                self._state.user_context_extraction_attempts, _MAX_USER_CONTEXT_EXTRACTION_ATTEMPTS
+            )
         self.logger.info(
             f"Successfully extracted user context: role={self._user_context.current_role}, "
             f"industry={self._user_context.industry}, level={self._user_context.experience_level}"
