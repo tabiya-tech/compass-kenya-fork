@@ -466,9 +466,16 @@ class PreferenceElicitationAgent(Agent):
         Extract user context from experiences.
 
         Called at the start of the conversation to personalize vignettes.
+
+        The extraction is an LLM call, and the agent is re-instantiated for every request,
+        so the result is kept in the state and reused instead of being extracted on every turn.
         """
         if self._state is None:
             self.logger.warning("Cannot extract user context: state is None")
+            return
+
+        if self._state.user_context is not None:
+            self._user_context = self._state.user_context
             return
 
         experiences = self._state.initial_experiences_snapshot
@@ -493,6 +500,9 @@ class PreferenceElicitationAgent(Agent):
         )
 
         self._user_context = await self._context_extractor.extract_context(experiences)
+        # Keep it, even when it is the default context because the extraction failed:
+        # retrying on every turn is what made the preference turns slow.
+        self._state.user_context = self._user_context
         self.logger.info(
             f"Successfully extracted user context: role={self._user_context.current_role}, "
             f"industry={self._user_context.industry}, level={self._user_context.experience_level}"
@@ -522,8 +532,9 @@ class PreferenceElicitationAgent(Agent):
         # Increment turn count
         self._state.increment_turn_count()
 
-        # Re-extract user context if not available (agent is re-instantiated per request)
-        if self._user_context is None and self._state.initial_experiences_snapshot:
+        # The agent is re-instantiated per request: restore the user context from the state,
+        # or extract it if this session doesn't have it yet
+        if self._user_context is None and (self._state.user_context is not None or self._state.initial_experiences_snapshot):
             await self._extract_user_context()
 
         # Handle empty input
@@ -805,8 +816,9 @@ class PreferenceElicitationAgent(Agent):
         """
         # Check if this is the first turn
         if self._state.conversation_turn_count <= 1:
-            # Extract user context for personalization
-            await self._extract_user_context()
+            # Extract user context for personalization, unless execute() already did on this turn
+            if self._user_context is None:
+                await self._extract_user_context()
 
             # Pre-warm: Generate first vignette in background
             # This reduces perceived latency when transitioning to VIGNETTES phase

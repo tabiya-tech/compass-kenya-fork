@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.agent.preference_elicitation_agent.types import (
     PreferenceVector,
+    UserContext,
     VignetteResponse
 )
 from app.agent.experience.experience_entity import ExperienceEntity
@@ -39,6 +40,15 @@ class PreferenceElicitationAgentState(BaseModel):
 
     This snapshot provides consistency during the conversation - it doesn't change
     even if the user edits experiences in the UI.
+    """
+
+    user_context: Optional[UserContext] = None
+    """
+    User context (role, industry, experience level) extracted from the experiences snapshot.
+
+    The agent is re-instantiated for every request, so the context is kept in the state:
+    it is extracted once, the first time it is needed, and reused on every later turn.
+    None until it has been extracted (also for sessions saved before this field existed).
     """
 
     use_db6_for_fresh_data: bool = False
@@ -292,6 +302,7 @@ class PreferenceElicitationAgentState(BaseModel):
         return PreferenceElicitationAgentState(
             session_id=doc["session_id"],
             initial_experiences_snapshot=initial_experiences_snapshot,
+            user_context=UserContext(**doc["user_context"]) if doc.get("user_context") else None,
             use_db6_for_fresh_data=doc.get("use_db6_for_fresh_data", False),
             conversation_phase=doc.get("conversation_phase", "INTRO"),
             # BWS fields

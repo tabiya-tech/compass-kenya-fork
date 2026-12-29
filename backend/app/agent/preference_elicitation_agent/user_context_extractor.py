@@ -19,6 +19,9 @@ from common_libs.llm.models_utils import (
 )
 from pydantic import BaseModel, Field
 
+_MAX_OUTPUT_TOKENS = 3000
+"""Upper bound on the length of the extraction reply, in tokens."""
+
 
 class ExtractedUserContext(BaseModel):
     """LLM response model for user context extraction."""
@@ -111,9 +114,14 @@ Example Output:
 }
 """
 
-        # Use proper JSON generation config
+        # Use proper JSON generation config.
+        # The reply is a handful of short fields, so cap it: without a limit the model can fall into
+        # a repetition trap and write hundreds of thousands of characters, which made preference
+        # turns take minutes. LLMCaller raises the temperature when a reply hits the limit.
         llm_config = LLMConfig(
-            generation_config=LOW_TEMPERATURE_GENERATION_CONFIG | JSON_GENERATION_CONFIG
+            generation_config=LOW_TEMPERATURE_GENERATION_CONFIG | JSON_GENERATION_CONFIG | {
+                "max_output_tokens": _MAX_OUTPUT_TOKENS
+            }
         )
 
         self._llm = GeminiGenerativeLLM(
