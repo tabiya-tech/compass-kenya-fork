@@ -691,9 +691,25 @@ class PreferenceElicitationAgent(Agent):
 
         # Parse previous response if this isn't the first task
         if self._state.bws_tasks_completed > 0 and user_input.strip():
+            # The task the user was last shown, and whose answer we are waiting for
+            pending_task_index = self._state.bws_tasks_completed - 1
+
+            # An answer to an older card (e.g. one re-enabled after a page reload, or a double submit)
+            # must not be counted as the answer to the pending task: show the pending card again.
+            answered_task_id = bws_utils.get_bws_response_task_id(user_input)
+            if answered_task_id is not None and answered_task_id != str(pending_task_index):
+                self.logger.warning(
+                    "Ignoring a BWS answer for task_id=%s while task_id=%s is pending; showing the pending task again",
+                    answered_task_id, pending_task_index
+                )
+                return self._bws_task_response(
+                    tasks, pending_task_index,
+                    reasoning=f"Ignored a BWS answer for task {answered_task_id}, showing the pending task again"
+                ), []
+
             try:
                 # Get the previous task's items (WA_Element_IDs)
-                prev_task = tasks[self._state.bws_tasks_completed - 1]
+                prev_task = tasks[pending_task_index]
                 prev_items = prev_task["items"]
 
                 # Parse user's choice
@@ -701,7 +717,7 @@ class PreferenceElicitationAgent(Agent):
 
                 # Save response
                 self._state.bws_responses.append({
-                    "task_id": self._state.bws_tasks_completed - 1,
+                    "task_id": pending_task_index,
                     "alts": prev_items,
                     "best": best_item,
                     "worst": worst_item,
@@ -714,11 +730,12 @@ class PreferenceElicitationAgent(Agent):
                 )
 
             except ValueError as e:
-                # Parsing failed - ask for clarification
-                return ConversationResponse(
-                    reasoning=f"Failed to parse BWS response: {str(e)}",
-                    message=str(e),
-                    finished=False
+                # Parsing failed - show the pending card again, so the user can answer it.
+                # (A plain text reply would leave them without a card to answer.)
+                self.logger.warning("Failed to parse BWS response, showing the pending task again: %s", e)
+                return self._bws_task_response(
+                    tasks, pending_task_index,
+                    reasoning=f"Failed to parse BWS response: {str(e)}"
                 ), []
 
         # Check if BWS phase is complete
@@ -767,34 +784,56 @@ class PreferenceElicitationAgent(Agent):
             return await self._handle_wrapup_phase("", context)
 
         # Show next BWS task
-        current_task = tasks[self._state.bws_tasks_completed]
-        task_number = self._state.bws_tasks_completed + 1
+        task_index = self._state.bws_tasks_completed
+        response = self._bws_task_response(
+            tasks, task_index,
+            reasoning=f"Showing BWS task {task_index + 1}/{total_tasks}"
+        )
 
-        message = bws_utils.format_bws_wa_question(current_task, task_number, total_tasks)
+        self._state.bws_tasks_completed += 1
+
+        return response, []
+
+    @staticmethod
+    def _bws_task_response(tasks: list[dict], task_index: int, reasoning: str) -> ConversationResponse:
+        """
+        Build the response that shows a BWS task card. Doesn't change the state.
+
+        Args:
+            tasks: All BWS tasks
+            task_index: Index of the task to show (also its task_id)
+            reasoning: Reasoning to record with the response
+
+        Returns:
+            ConversationResponse with the question text and the card metadata
+        """
+        total_tasks = len(tasks)
+        task = tasks[task_index]
+        task_number = task_index + 1
+
+        message = bws_utils.format_bws_wa_question(task, task_number, total_tasks)
 
         # Build metadata for structured UI rendering (matches frontend BWSTaskMetadata type)
         wa_labels = bws_utils.load_wa_labels()
 
         alternatives = [
             {"wa_id": wa_id, "label": wa_labels.get(wa_id, wa_id)}
-            for wa_id in current_task["items"]
+            for wa_id in task["items"]
         ]
 
         metadata = {
-            "task_id": str(self._state.bws_tasks_completed),
+            "task_id": str(task_index),
             "task_number": task_number,
             "total_tasks": total_tasks,
             "alternatives": alternatives,
         }
 
-        self._state.bws_tasks_completed += 1
-
         return ConversationResponse(
-            reasoning=f"Showing BWS task {task_number}/{total_tasks}",
+            reasoning=reasoning,
             message=message,
             finished=False,
             metadata=metadata
-        ), []
+        )
 
     async def _handle_intro_phase(
         self,
