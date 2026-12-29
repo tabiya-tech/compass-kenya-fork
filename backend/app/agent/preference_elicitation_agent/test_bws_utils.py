@@ -227,6 +227,45 @@ class TestParseResponse:
         assert worst == "4.A.4.b.3"  # D = fourth
 
 
+class TestGetBWSResponseTaskId:
+    """Test reading which card a structured BWS answer is for."""
+
+    def test_returns_task_id_of_structured_answer(self):
+        # GIVEN an answer from a BWS card for task 4
+        message = json.dumps({"type": "bws_response", "task_id": "4", "best": "a", "worst": "b"})
+
+        # WHEN the task_id is read
+        actual_task_id = bws_utils.get_bws_response_task_id(message)
+
+        # THEN it is the card's task_id
+        assert actual_task_id == "4"
+
+    def test_returns_numeric_task_id_as_string(self):
+        # GIVEN an answer whose task_id is a number
+        message = json.dumps({"type": "bws_response", "task_id": 4, "best": "a", "worst": "b"})
+
+        # WHEN the task_id is read
+        actual_task_id = bws_utils.get_bws_response_task_id(message)
+
+        # THEN it is returned as a string, like the task_id in the card metadata
+        assert actual_task_id == "4"
+
+    @pytest.mark.parametrize("message", [
+        "Most: B, Least: D",
+        json.dumps({"type": "bws_response", "best": "a", "worst": "b"}),
+        json.dumps({"type": "something_else", "task_id": "4"}),
+        json.dumps(["bws_response", "4"]),
+        "",
+    ], ids=["plain text", "no task_id", "other type", "not an object", "empty"])
+    def test_returns_none_when_message_names_no_card(self, message: str):
+        # GIVEN a message that isn't a structured BWS answer with a task_id
+        # WHEN the task_id is read
+        actual_task_id = bws_utils.get_bws_response_task_id(message)
+
+        # THEN there is none
+        assert actual_task_id is None
+
+
 class TestFormatBWSWAQuestion:
     """Test WA-based BWS question formatting."""
 

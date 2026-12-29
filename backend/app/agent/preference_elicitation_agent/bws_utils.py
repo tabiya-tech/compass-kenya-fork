@@ -6,7 +6,7 @@ Uses straightforward counting: score = count(best) - count(worst)
 
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 from collections import defaultdict
 
 from app.context_vars import user_language_ctx_var
@@ -220,6 +220,31 @@ def format_bws_wa_question(task: Dict, task_number: int, total_tasks: int = 8) -
     question += t("messages", "preferenceElicitation.bws.example")
 
     return question
+
+
+def get_bws_response_task_id(user_message: str) -> Optional[str]:
+    """
+    Return the task_id of a structured BWS answer, i.e. which card the user answered.
+
+    The UI sends {"type": "bws_response", "task_id": "4", "best": ..., "worst": ...}.
+
+    Args:
+        user_message: User's message (plain text or JSON string)
+
+    Returns:
+        The task_id as a string, or None if the message is not a structured BWS answer
+        or carries no task_id (e.g. plain text, or an older client).
+    """
+    try:
+        data = json.loads(user_message.strip())
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or data.get("type") != "bws_response":
+        return None
+    task_id = data.get("task_id")
+    if task_id is None:
+        return None
+    return str(task_id)
 
 
 def parse_bws_response(user_message: str, task_occupations: List[str]) -> Tuple[str, str]:
